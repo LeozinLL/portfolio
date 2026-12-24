@@ -1,0 +1,109 @@
+---
+import Base from '../layouts/Base.astro';
+import { projetos } from '../projetos';
+import { LINKEDIN } from '../qr';
+
+const tecnologias = [
+  ['React', 'react'], ['React Native', 'react'], ['TypeScript', 'typescript'], ['JavaScript', 'javascript'], ['Astro', 'astro'], ['Angular', 'angular'],
+  ['Tailwind CSS', 'tailwindcss'], ['Cloudflare', 'cloudflareworkers'], ['Mantine', 'mantine'], ['Figma', 'figma'], ['Vitest', 'vitest'], ['Python', 'python'],
+] as const;
+const faixas = [tecnologias.slice(0, 6), tecnologias.slice(6)];
+
+const trajetoria = [
+  ['2026', 'Drop', 'Criei e desenvolvo a plataforma de sites para DJs.'],
+  ['2026', 'Front-end pleno, E‑inscrição', 'Redesenho do fluxo de criação de eventos e modernização do checkout.'],
+  ['2023', 'Front-end júnior, E‑inscrição', 'E-i Check-in, do planejamento à publicação. Destaque do trimestre na empresa.'],
+  ['2022', 'Estágio em front-end, E‑inscrição', 'Interfaces em React para aplicações usadas por milhares de pessoas.'],
+  ['2020', 'Sistemas de Informação, UFF', 'Bacharelado na Universidade Federal Fluminense, concluído em 2026.'],
+] as const;
+
+const legendas: Record<string, { grande: string; toque?: string }> = {
+  'ei-check-in': { grande: 'São 10 mil esferas, uma para cada pessoa. E o QR Code funciona: aponte a câmera.', toque: 'São 10 mil esferas, uma para cada pessoa. O QR Code é de verdade e abre o meu LinkedIn.' },
+  drop: { grande: 'As mesmas 10 mil esferas, agora na pista. Passe o mouse.', toque: 'As mesmas 10 mil esferas, agora na pista.' },
+  'sites-profissionais': { grande: 'Uma página quebrada. Continue rolando que ela se conserta.' },
+};
+---
+<Base
+  titulo="Leonardo Lima, desenvolvedor front-end"
+  descricao="Desenvolvedor front-end em Niterói. Interfaces web e mobile com React, React Native e TypeScript."
+  pagina="inicio"
+>
+  <section class="capa" data-cena="saturno">
+    <h1 class="nome">
+      <span class="so-leitor">Leonardo Lima, desenvolvedor front-end</span>
+      <span class="nome-linha" data-largura="86" aria-hidden="true">Leonardo</span>
+      <span class="nome-linha nome-lima" data-largura="120" aria-hidden="true">Lima</span>
+    </h1>
+    <div class="capa-pe">
+      <p class="capa-cargo" data-surge>Desenvolvedor front-end</p>
+      <p data-surge>React, React Native<br />e TypeScript</p>
+      <p data-surge>Niterói, Rio de Janeiro<br />Aberto a vagas e projetos</p>
+      <p class="contador" aria-hidden="true"><span id="contador">10.000</span> esferas</p>
+    </div>
+  </section>
+
+  <section class="frase" data-cena="rio">
+    <div><p id="frase">Faço interfaces web e mobile desde 2022. Gosto de ficar perto do produto e entender o problema antes de escrever a primeira linha.</p></div>
+  </section>
+
+  <div id="projetos">
+    <h2 class="so-leitor">Projetos</h2>
+    {projetos.map((p, i) => (
+      <section class:list={['projeto', `projeto-${i}`]} data-cena={p.slug} aria-labelledby={`t-${p.slug}`}>
+        <div class="palco atras"><h3 class="passa" id={`t-${p.slug}`}><span>{p.nome}</span></h3></div>
+        <div class="palco">
+          <a class="cartao" href={`/projetos/${p.slug}`} data-cursor="Abrir" aria-label={`Abrir o projeto ${p.nome}`}>
+            <img src={`/assets/capa-${p.slug}.webp`} srcset={`/assets/capa-${p.slug}-800.webp 800w, /assets/capa-${p.slug}.webp 1600w`} sizes="(max-width: 800px) 88vw, 46vw" width="1600" height="1000" alt={p.capa} loading="lazy" transition:name={`capa-${p.slug}`} />
+          </a>
+          <div class="projeto-texto">
+            <p>{p.resumo}</p>
+            <a class="botao" href={`/projetos/${p.slug}`}>Ver o projeto</a>
+          </div>
+          <p class="legenda">
+            <span class="com-mouse">{legendas[p.slug]!.grande}</span>
+            <span class="com-toque">{legendas[p.slug]!.toque ?? legendas[p.slug]!.grande}</span>
+          </p>
+          {i === 0 && <a class="qr-link" href={LINKEDIN} aria-label="Abrir o LinkedIn de Leonardo Lima" />}
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <section id="trajetoria" class="trajetoria" data-cena="mola">
+    <h2 class="titulo" data-letras>Trajetória</h2>
+    <ol>
+      {trajetoria.map(([ano, titulo, texto]) => (
+        <li>
+          <p class="ano">{ano}</p>
+          <div><h3>{titulo}</h3><p>{texto}</p></div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="tecnologias" aria-labelledby="tec">
+    <h2 id="tec" class="so-leitor">Tecnologias</h2>
+    {faixas.map((faixa, f) => (
+      <div class="faixa" data-sentido={f ? 1 : -1}>
+        {[0, 1, 2].map((copia) => (
+          <ul aria-hidden={copia ? 'true' : undefined}>
+            {faixa.map(([nome, arquivo]) => <li><img src={`/assets/icones/${arquivo}.svg`} width="64" height="64" alt="" loading="lazy" />{nome}</li>)}
+          </ul>
+        ))}
+      </div>
+    ))}
+  </section>
+
+  <section id="contato" class="contato" data-cena="oi">
+    <h2 class="titulo" data-letras>Vamos conversar?</h2>
+    <div class="contato-pe">
+      <p>Estou aberto a vagas, projetos freelancer e conversas sobre front-end e interface.</p>
+      <a class="email" href="mailto:leonardollr2001@gmail.com" data-cursor="Escrever">leonardollr2001@gmail.com</a>
+      <div class="contato-links">
+        <button class="botao" type="button" id="copiar" data-email="leonardollr2001@gmail.com">Copiar e-mail</button>
+        <a class="botao" href={LINKEDIN}>LinkedIn</a>
+        <a class="botao" href="https://github.com/LeozinLL">GitHub</a>
+      </div>
+    </div>
+  </section>
+</Base>

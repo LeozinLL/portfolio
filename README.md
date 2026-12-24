@@ -1,17 +1,28 @@
 # Portfólio de Leonardo Lima
 
-https://leonardollr.vercel.app
+[leonardollr.vercel.app](https://leonardollr.vercel.app)
 
-HTML, CSS e JavaScript puros, sem dependências nem etapa de build. Cada projeto tem uma amostra em que dá para mexer:
+Dez mil esferas em WebGL atravessam o site inteiro e mudam de forma conforme a página rola: viram Saturno, um rio, um QR Code que funciona, uma pista de dança e uma página quebrada que se conserta.
 
-- **E-i Check-in** (`js/checkin.js`): lista virtualizada com 10 mil nomes fictícios.
-- **Drop** (`js/temas-drop.js`): o mesmo site de demonstração em seis temas.
-- **Sites profissionais** (`js/conferidor.js`): um verificador que mede a página de exemplo e aponta os defeitos.
+## Feito com
 
-## Rodar
+- Astro e TypeScript
+- GSAP (ScrollTrigger e SplitText) e Lenis
+- OGL, com shaders próprios
+- Fontes Anybody e Archivo
 
+## Como rodar
+
+```bash
+npm install
+npm run dev
 ```
-npx serve .
-```
 
-A fonte é a [Mona Sans](https://github.com/github/mona-sans), sob a licença OFL. As fotos das demonstrações vêm do Unsplash.
+## Onde fica cada coisa
+
+- `src/scripts/formas.ts`: a posição de cada esfera em cada forma
+- `src/scripts/enxame.ts`: shaders e desenho
+- `src/scripts/app.ts`: rolagem, cenas e troca de página
+- `src/projetos.ts`: dados dos projetos
+
+Sem WebGL, o site continua completo, só sem as esferas. Com movimento reduzido no sistema, as animações param.

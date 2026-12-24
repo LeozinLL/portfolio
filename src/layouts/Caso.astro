@@ -1,0 +1,31 @@
+---
+import Base from './Base.astro';
+import { projetos, type Projeto } from '../projetos';
+interface Props { slug: Projeto['slug']; abertura: string }
+const { slug, abertura } = Astro.props;
+const i = projetos.findIndex((p) => p.slug === slug);
+const p = projetos[i]!;
+const proximo = projetos[(i + 1) % projetos.length]!;
+---
+<Base titulo={`${p.nome}, por Leonardo Lima`} descricao={p.resumo} pagina="caso" fundo={p.fundo} tinta={p.tinta} imagem={`/assets/capa-${p.slug}.webp`}>
+  <article class="caso" data-projeto={p.slug} data-proximo={proximo.slug}>
+    <header class="caso-topo" data-cena="fora">
+      <h1 class={`titulo letreiro-${p.slug}`} data-letras>{p.nome}</h1>
+      <div class="caso-capa"><img src={`/assets/capa-${p.slug}.webp`} width="1600" height="1000" alt={p.capa} fetchpriority="high" transition:name={`capa-${p.slug}`} /></div>
+      <div class="caso-intro">
+        <p class="abertura">{abertura}</p>
+        <dl>
+          <div><dt>Quando</dt><dd>{p.quando}</dd></div>
+          <div><dt>Feito com</dt><dd>{p.com}</dd></div>
+          <div><dt>Onde está</dt><dd><a href={p.link.url}>{p.link.texto}</a></dd></div>
+        </dl>
+      </div>
+    </header>
+    <slot />
+    <a class="proximo" href={`/projetos/${proximo.slug}`} data-cena="proximo" data-cursor="Abrir">
+      <span class="proximo-rotulo">Próximo projeto</span>
+      <span class={`titulo letreiro-${proximo.slug}`}>{proximo.nome}</span>
+      <img src={`/assets/capa-${proximo.slug}.webp`} width="1600" height="1000" alt="" loading="lazy" transition:name={`capa-${proximo.slug}`} />
+    </a>
+  </article>
+</Base>

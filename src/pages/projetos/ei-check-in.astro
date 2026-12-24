@@ -1,0 +1,47 @@
+---
+import Caso from '../../layouts/Caso.astro';
+---
+<Caso slug="ei-check-in" abertura="Fila na porta de evento grande não perdoa. O aplicativo precisava abrir rápido, achar a pessoa em segundos e não cair.">
+  <section class="bloco">
+    <h2 data-letras>O problema era a lista</h2>
+    <div class="prosa">
+      <p>A entrada acontece de dois jeitos: pela câmera, lendo o QR Code da inscrição, ou pela busca do nome. No segundo caso, a pessoa da portaria tem a lista inteira do evento nas mãos.</p>
+      <p>Com milhares de participantes, desenhar todos os nomes trava o celular. A saída foi a virtualização: só existe na tela o que está à vista, e as linhas que saem por cima são reaproveitadas embaixo.</p>
+    </div>
+  </section>
+
+  <section class="bloco demo-lista">
+    <div class="prosa">
+      <h2 data-letras>Experimente</h2>
+      <p>Esta amostra tem 10 mil nomes fictícios. Role até o fim, busque alguém, faça o check-in e acompanhe a contagem: a página nunca tem mais que uma dúzia de linhas.</p>
+    </div>
+    <div class="lista" id="checkin" role="group" aria-label="Amostra de credenciamento com 10 mil nomes fictícios">
+      <div class="lista-topo">
+        <label for="busca">Buscar participante</label>
+        <input id="busca" type="search" placeholder="Nome ou código" autocomplete="off" spellcheck="false" />
+        <p id="credenciados" aria-live="polite">Nenhum credenciado ainda</p>
+      </div>
+      <div class="lista-rolagem" id="rolagem" tabindex="0" role="region" aria-label="Participantes" data-lenis-prevent>
+        <ul id="linhas"></ul>
+        <p id="vazio" hidden>Nenhum participante com esse nome. Confira a grafia ou busque pelo código.</p>
+      </div>
+      <p class="lista-pe"><span id="contagem">10.000 nomes fictícios.</span></p>
+    </div>
+  </section>
+
+  <section class="numero">
+    <p><strong data-conta="10000">10.000</strong> pessoas credenciadas em um único evento</p>
+  </section>
+
+  <section class="bloco">
+    <h2 data-letras>Do planejamento às lojas</h2>
+    <div class="prosa">
+      <p>Conduzi o projeto inteiro: planejamento, interface, desenvolvimento em React Native e publicação na App Store e no Google Play. Os focos eram três: desempenho, estabilidade e agilidade na entrada.</p>
+      <p>O projeto recebeu o destaque do trimestre na E&#8209;inscrição, pelo impacto e pela estabilidade em produção.</p>
+    </div>
+  </section>
+</Caso>
+<script>
+  import { aoAbrir } from '../../scripts/app';
+  aoAbrir('#checkin', () => import('../../scripts/checkin').then((m) => m.iniciar()));
+</script>

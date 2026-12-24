@@ -1,0 +1,54 @@
+---
+import { matriz } from '../qr';
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+import anybody from '@fontsource-variable/anybody/files/anybody-latin-standard-normal.woff2?url';
+import archivo from '@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2?url';
+
+interface Props { titulo: string; descricao: string; pagina: string; fundo?: string; tinta?: string; imagem?: string; indexar?: boolean }
+const { titulo, descricao, pagina, fundo = '#EDEDEF', tinta = '#0B0B0F', imagem = '/assets/previa.jpg', indexar = true } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="pt-BR" style={`--fundo:${fundo};--tinta:${tinta}`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{titulo}</title>
+    <meta name="description" content={descricao} />
+    {indexar ? <link rel="canonical" href={url} /> : <meta name="robots" content="noindex" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:url" content={url} />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descricao} />
+    <meta property="og:image" content={new URL(imagem, Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/assets/icone.svg" type="image/svg+xml" />
+    <link rel="preload" href={anybody} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
+    <Fragment set:html={`<style>@font-face{font-family:Anybody;src:url(${anybody}) format('woff2');font-weight:100 900;font-stretch:50% 150%;font-display:swap}@font-face{font-family:Archivo;src:url(${archivo}) format('woff2');font-weight:100 900;font-display:swap}</style>`} />
+    <ClientRouter />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline defer src="/_vercel/insights/script.js"></script>
+    <script is:inline defer src="/_vercel/speed-insights/script.js"></script>
+  </head>
+  <body data-pagina={pagina} data-matriz={matriz}>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+    <div id="altura" aria-hidden="true"></div>
+    <canvas id="enxame" aria-hidden="true" transition:persist transition:name="enxame"></canvas>
+    <div id="cursor" aria-hidden="true" transition:persist><span></span></div>
+    <header class="topo" transition:name="topo">
+      <a class="marca" href="/">Leonardo Lima</a>
+      <nav aria-label="Principal">
+        <a href="/#projetos">Projetos</a>
+        <a href="/#trajetoria">Trajetória</a>
+        <a href="/#contato">Contato</a>
+      </nav>
+    </header>
+    <main id="conteudo"><slot /></main>
+    <script>
+      import '../scripts/app';
+    </script>
+  </body>
+</html>

@@ -1,0 +1,38 @@
+---
+import Caso from '../../layouts/Caso.astro';
+---
+<Caso slug="sites-profissionais" abertura="Pedir um site para uma IA é fácil. Difícil é ele não sair com cara de IA. Juntei os meus critérios em uma skill que qualquer pessoa pode instalar.">
+  <section class="bloco">
+    <h2 data-letras>Critério vale mais que pedido</h2>
+    <div class="prosa">
+      <p>A skill funciona em agentes como Claude, Cursor e Codex. Ela cobre layout, texto, movimento, celular e desempenho, e guarda o que a pessoa aprovou ou reprovou para não repetir o erro.</p>
+      <p>É de graça, com licença MIT.</p>
+    </div>
+  </section>
+
+  <section class="bloco demo-sites" id="conferidor">
+    <div class="aparelho">
+      <div class="convite" id="convite" tabindex="0" role="region" aria-label="Convite de exemplo">
+        <img src="/assets/mesa.webp" width="640" height="320" loading="lazy" alt="Mesa posta no gramado sob um varal de luzes" />
+        <div class="convite-corpo">
+          <p class="convite-titulo">Jantar no jardim</p>
+          <p class="convite-faixa" data-item="faixa">Sábado, às 19h</p>
+          <label for="convidado">Seu nome</label>
+          <input id="convidado" data-item="campo" type="text" autocomplete="off" placeholder="Como está no convite" />
+          <button type="button" data-item="alvo">Confirmar presença</button>
+        </div>
+      </div>
+    </div>
+    <div class="laudo">
+      <h2 data-letras>Ache o defeito</h2>
+      <p>O verificador abre a página em três tamanhos de tela e mede tudo. Esta é uma versão pequena dele, conferindo de verdade o convite de exemplo.</p>
+      <p class="laudo-titulo" id="laudo-titulo" aria-live="polite">Resultado</p>
+      <ul id="laudo"></ul>
+      <button class="botao" type="button" id="refazer" hidden>Quebrar de novo</button>
+    </div>
+  </section>
+</Caso>
+<script>
+  import { aoAbrir } from '../../scripts/app';
+  aoAbrir('#conferidor', () => import('../../scripts/conferidor').then((m) => m.iniciar()));
+</script>

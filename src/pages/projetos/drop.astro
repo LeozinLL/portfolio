@@ -1,0 +1,41 @@
+---
+import Caso from '../../layouts/Caso.astro';
+const temas = [['aurora', 'Aurora'], ['ouro', 'Ouro'], ['concreto', 'Concreto'], ['festa', 'Festa'], ['veludo', 'Veludo'], ['noite', 'Noite']] as const;
+---
+<Caso slug="drop" abertura="DJ vende presença, mas costuma mandar um link com uma lista de links. O Drop dá a cada um o próprio site, com um painel que cabe no celular.">
+  <section class="bloco">
+    <h2 data-letras>Um código, muitas caras</h2>
+    <div class="prosa">
+      <p>Todos os sites rodam na mesma aplicação. Um cliente novo é um registro no banco, não uma cópia do projeto, e uma melhoria chega a todos de uma vez.</p>
+      <p>O desafio foi não parecerem iguais. Tema aqui não é paleta: cada um tem composição, fonte e movimento próprios.</p>
+    </div>
+  </section>
+
+  <section class="demo-temas" id="temas-drop">
+    <div class="temas" role="group" aria-label="Tema do site de demonstração">
+      {temas.map(([id, nome], i) => <button type="button" data-tema={id} aria-pressed={i === 0 ? 'true' : 'false'}>{nome}</button>)}
+    </div>
+    <div class="navegador">
+      <div class="navegador-tela">
+        <picture>
+          <source media="(max-width: 640px)" srcset="/assets/drop/aurora-celular.webp" width="640" height="1050" />
+          <img src="/assets/drop/aurora.webp" width="1520" height="902" loading="lazy" alt="Site de demonstração da DJ Marina Sol no tema Aurora" />
+        </picture>
+      </div>
+    </div>
+    <p class="nota">O conteúdo é o mesmo nos seis. Site de demonstração.</p>
+  </section>
+
+  <section class="bloco com-celular">
+    <div class="prosa">
+      <h2 data-letras>O painel é do cliente</h2>
+      <p>Agenda, fotos, música, orçamentos e visual, tudo pensado primeiro para o celular. A pessoa muda e vê a prévia antes de publicar, sem depender de mim.</p>
+      <p>Quem quer contratar consulta a data no site, e o pedido cai direto no painel.</p>
+    </div>
+    <div class="celular" data-inclina><img src="/assets/drop/painel-agenda.webp" width="520" height="1125" loading="lazy" alt="Painel do Drop no celular, na tela de agenda" /></div>
+  </section>
+</Caso>
+<script>
+  import { aoAbrir } from '../../scripts/app';
+  aoAbrir('#temas-drop', () => import('../../scripts/temas-drop').then((m) => m.iniciar()));
+</script>
