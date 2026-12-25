@@ -1,3 +1,5 @@
+import gsap from 'gsap';
+
 export function iniciar() {
   const palco = document.querySelector<HTMLElement>('#temas-drop')!;
   const tela = palco.querySelector('.navegador-tela')!;
@@ -5,14 +7,29 @@ export function iniciar() {
   const celular = matchMedia('(max-width: 640px)');
   const calmo = matchMedia('(prefers-reduced-motion: reduce)');
   let pedido = 0;
+  let passeio: gsap.core.Tween | undefined;
+  let aVista = false;
 
-  const arquivo = (tema: string) => `/assets/drop/${tema}${celular.matches ? '-celular' : ''}.webp`;
+  /** Mostra a capa, depois desce pelo site e volta. Para quando a moldura sai da tela. */
+  function passear(img: HTMLImageElement) {
+    passeio?.kill();
+    if (calmo.matches) return;
+    passeio = gsap.fromTo(img, { '--rola': 0 }, { '--rola': 1, duration: 13, delay: 1.8, ease: 'sine.inOut', repeat: -1, yoyo: true, repeatDelay: 1.6, paused: !aVista });
+  }
+  new IntersectionObserver(([e]) => {
+    aVista = Boolean(e?.isIntersecting);
+    passeio?.paused(!aVista);
+  }, { threshold: 0.35 }).observe(tela);
+  passear(tela.querySelector('img')!);
+
+
+  const arquivo = (tema: string) => `/assets/drop/telas/${tema}${celular.matches ? '-celular' : ''}.webp`;
 
   /** Baixa e decodifica antes de mostrar, para a troca não piscar */
-  async function carregar(tema: string, nome: string) {
+  async function carregar(tema: string, nome: string, dj: string) {
     const img = new Image();
     img.src = arquivo(tema);
-    img.alt = `Site de demonstração da DJ Marina Sol no tema ${nome}`;
+    img.alt = `Site de demonstração de ${dj} no tema ${nome}`;
     await img.decode();
     return img;
   }
@@ -21,13 +38,14 @@ export function iniciar() {
     const meu = ++pedido;
     botoes.forEach((b) => b.setAttribute('aria-pressed', String(b === botao)));
     try {
-      const nova = await carregar(botao.dataset.tema!, botao.textContent!.trim());
+      const nova = await carregar(botao.dataset.tema!, botao.textContent!.trim(), botao.dataset.dj!);
       if (meu !== pedido) return; // outra escolha chegou depois
       const antigas = [...tela.children];
       tela.append(nova);
       // A tela nova entra varrendo por cima da antiga
-      if (!calmo.matches) await nova.animate([{ clipPath: 'inset(0 0 0 100%)', transform: 'scale(1.12)' }, { clipPath: 'inset(0 0 0 0%)', transform: 'none' }], { duration: 750, easing: 'cubic-bezier(.76,0,.18,1)' }).finished;
+      if (!calmo.matches) await nova.animate([{ clipPath: 'inset(0 0 0 100%)' }, { clipPath: 'inset(0 0 0 0%)' }], { duration: 750, easing: 'cubic-bezier(.76,0,.18,1)' }).finished;
       antigas.forEach((el) => el.remove());
+      passear(nova);
     } catch {
       // Sem internet: fica a tela anterior
     }

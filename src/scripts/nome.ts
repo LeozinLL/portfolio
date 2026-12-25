@@ -48,7 +48,7 @@ export function nomeElastico(linhas: HTMLElement[], sinal: AbortSignal, calmo: b
       const total = p.letras.reduce((s, l) => s + l.a + l.b * base, 0);
       // O espaço negativo depois da última letra a empurraria para fora da margem
       const sobra = 0.03;
-      const corpo = Math.min(p.largura / (total / 100 + sobra), innerHeight * 0.4);
+      const corpo = Math.min(p.largura / (total / 100 + sobra), innerHeight * (innerHeight < 560 ? 0.29 : 0.4));
       p.largura -= corpo * sobra;
       p.linha.style.fontSize = `${corpo}px`;
       p.letras.forEach((l) => {

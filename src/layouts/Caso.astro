@@ -7,11 +7,11 @@ const i = projetos.findIndex((p) => p.slug === slug);
 const p = projetos[i]!;
 const proximo = projetos[(i + 1) % projetos.length]!;
 ---
-<Base titulo={`${p.nome}, por Leonardo Lima`} descricao={p.resumo} pagina="caso" fundo={p.fundo} tinta={p.tinta} imagem={`/assets/capas/${p.slug}.webp`}>
+<Base titulo={`${p.nome}, por Leonardo Lima`} descricao={p.resumo} pagina="caso" fundo={p.fundo} tinta={p.tinta} imagem={`/assets/capas/${p.slug}.webp?v=2`}>
   <article class="caso" data-projeto={p.slug} data-proximo={proximo.slug}>
     <header class="caso-topo" data-cena="fora">
       <h1 class={`titulo letreiro letreiro-${p.slug}`} data-letras>{p.nome}</h1>
-      <div class="caso-capa"><img src={`/assets/capas/${p.slug}.webp`} width="1600" height="1000" alt={p.capa} fetchpriority="high" transition:name={`capa-${p.slug}`} /></div>
+      <div class="caso-capa"><img src={`/assets/capas/${p.slug}.webp?v=2`} width="1600" height="1000" alt={p.capa} fetchpriority="high" transition:name={`capa-${p.slug}`} /></div>
       <div class="caso-intro">
         <p class="abertura">{abertura}</p>
         <dl>
@@ -27,7 +27,7 @@ const proximo = projetos[(i + 1) % projetos.length]!;
       <span class="proximo-rotulo">Próximo projeto</span>
       <span class={`titulo letreiro letreiro-${proximo.slug}`}>{proximo.nome}</span>
       <span class="vaga"></span>
-      <img src={`/assets/capas/${proximo.slug}.webp`} width="1600" height="1000" alt="" loading="lazy" transition:name={`capa-${proximo.slug}`} />
+      <img src={`/assets/capas/${proximo.slug}.webp?v=2`} width="1600" height="1000" alt="" loading="lazy" transition:name={`capa-${proximo.slug}`} />
     </a>
   </article>
 </Base>

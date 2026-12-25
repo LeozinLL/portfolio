@@ -1,6 +1,6 @@
 ---
 import Caso from '../../layouts/Caso.astro';
-const temas = [['aurora', 'Aurora'], ['ouro', 'Ouro'], ['concreto', 'Concreto'], ['festa', 'Festa'], ['veludo', 'Veludo'], ['noite', 'Noite']] as const;
+const temas = [['padrao', 'Padrão', 'DJ Leozin'], ['aurora', 'Aurora', 'Marina Sol'], ['praia', 'Praia', 'DJ Leozin'], ['festa', 'Festa', 'Nando BPM'], ['veludo', 'Veludo', 'Marina Sol'], ['baile', 'Baile', 'Nando BPM']] as const;
 ---
 <Caso slug="drop" abertura="DJ vende presença, mas costuma mandar um link com uma lista de links. O Drop dá a cada um o próprio site, com um painel que cabe no celular.">
   <section class="bloco">
@@ -13,17 +13,17 @@ const temas = [['aurora', 'Aurora'], ['ouro', 'Ouro'], ['concreto', 'Concreto'],
 
   <section class="demo-temas" id="temas-drop">
     <div class="temas" role="group" aria-label="Tema do site de demonstração">
-      {temas.map(([id, nome], i) => <button type="button" data-tema={id} aria-pressed={i === 0 ? 'true' : 'false'}>{nome}</button>)}
+      {temas.map(([id, nome, dj], i) => <button type="button" data-tema={id} data-dj={dj} aria-pressed={i === 0 ? 'true' : 'false'}>{nome}</button>)}
     </div>
     <div class="navegador">
       <div class="navegador-tela">
         <picture>
-          <source media="(max-width: 640px)" srcset="/assets/drop/aurora-celular.webp" width="640" height="1050" />
-          <img src="/assets/drop/aurora.webp" width="1520" height="902" loading="lazy" alt="Site de demonstração da DJ Marina Sol no tema Aurora" />
+          <source media="(max-width: 640px)" srcset="/assets/drop/telas/padrao-celular.webp" width="640" height="3000" />
+          <img src="/assets/drop/telas/padrao.webp" width="1400" height="2700" loading="lazy" alt="Site de demonstração de DJ Leozin no tema Padrão" />
         </picture>
       </div>
     </div>
-    <p class="nota">O conteúdo é o mesmo nos seis. Site de demonstração.</p>
+    <p class="nota">Três DJs de demonstração, seis temas, um código só.</p>
   </section>
 
   <section class="bloco com-celular">

@@ -66,7 +66,7 @@ const legendas: Record<string, { grande: string; toque?: string }> = {
             <span class="com-toque">{legendas[p.slug]!.toque ?? legendas[p.slug]!.grande}</span>
           </p>
           <a class="cartao" href={`/projetos/${p.slug}`} data-cursor="Abrir" aria-label={`Abrir o projeto ${p.nome}`}>
-            <img src={`/assets/capas/${p.slug}.webp`} srcset={`/assets/capas/${p.slug}-800.webp 800w, /assets/capas/${p.slug}.webp 1600w`} sizes="(max-width: 800px) 88vw, 46vw" width="1600" height="1000" alt={p.capa} loading="lazy" transition:name={`capa-${p.slug}`} />
+            <img src={`/assets/capas/${p.slug}.webp?v=2`} srcset={`/assets/capas/${p.slug}-800.webp?v=2 800w, /assets/capas/${p.slug}.webp?v=2 1600w`} sizes="(max-width: 800px) 88vw, 46vw" width="1600" height="1000" alt={p.capa} loading="lazy" transition:name={`capa-${p.slug}`} />
           </a>
           <div class="projeto-texto">
             <p>{p.resumo}</p>

@@ -10,29 +10,62 @@ import Caso from '../../layouts/Caso.astro';
     </div>
   </section>
 
+  <section class="demo-comparar" id="comparar">
+    <h2 data-letras>Mesmo pedido, dois resultados</h2>
+    <p class="nota">“Faça um site para o meu jantar no jardim.” Arraste para comparar.</p>
+    <div class="comparador">
+      <div class="pagina generica" aria-hidden="true">
+        <div class="g-menu"><b>✨ GardenDine</b><span>Início</span><span>Sobre</span><span>Contato</span><i>Começar</i></div>
+        <div class="g-meio">
+          <em>🚀 A REVOLUÇÃO DOS JANTARES</em>
+          <h3>Transforme suas noites em <u>experiências únicas</u></h3>
+          <p>Descubra uma jornada gastronômica inesquecível, pensada para elevar seus momentos especiais ao próximo nível.</p>
+          <div><i>Saiba mais →</i><i class="g-vazio">Ver detalhes</i></div>
+        </div>
+        <div class="g-cartoes"><div><b>🌿</b><strong>Ambiente</strong><small>Conexão com a natureza</small></div><div><b>🍽️</b><strong>Qualidade</strong><small>Ingredientes premium</small></div><div><b>💜</b><strong>Experiência</strong><small>Feita com paixão</small></div></div>
+      </div>
+      <div class="pagina cuidada" aria-hidden="true">
+        <img src="/assets/jantar.webp" srcset="/assets/jantar-700.webp 700w, /assets/jantar.webp 1400w" sizes="(max-width: 800px) 92vw, 60vw" width="1400" height="1750" alt="" loading="lazy" />
+        <div class="c-menu"><b>Varal</b><span>13 de março</span></div>
+        <h3>Jantar<br />no jardim</h3>
+        <div class="c-pe">
+          <p>Quatro pratos em uma mesa só, para 40 pessoas, sob os lustres.</p>
+          <dl><div><dt>Quando</dt><dd>Sábado, 19h</dd></div><div><dt>Quanto</dt><dd>R$ 180, com bebidas</dd></div></dl>
+          <i>Reservar lugar</i>
+        </div>
+      </div>
+      <span class="comparador-alca" aria-hidden="true"></span>
+      <input type="range" min="0" max="100" step="0.5" value="50" aria-label="Comparar as duas páginas: à esquerda a genérica, à direita a feita com critério" />
+    </div>
+    <div class="comparador-rotulos"><p>Pedido solto</p><p>Com a skill</p></div>
+    <p class="nota">Montei as duas páginas para mostrar a diferença. O evento é fictício.</p>
+  </section>
+
   <section class="bloco demo-sites" id="conferidor">
+    <div class="laudo">
+      <h2 data-letras>Ache o defeito</h2>
+      <p>O verificador abre a página e mede tudo. Esta é uma versão pequena dele, medindo de verdade: toque no que está marcado e veja o conserto.</p>
+    </div>
     <div class="aparelho">
-      <div class="convite" id="convite" tabindex="0" role="region" aria-label="Convite de exemplo">
-        <img src="/assets/mesa.webp" width="640" height="320" loading="lazy" alt="Mesa posta no gramado sob um varal de luzes" />
+      <div class="convite" id="convite" tabindex="0" role="region" aria-label="Página de exemplo, com defeitos para corrigir">
+        <div class="convite-foto"><img src="/assets/jantar-700.webp" width="700" height="875" loading="lazy" alt="Mesa posta no gramado sob lustres e um varal de luzes" /><p>Jantar<br />no jardim</p></div>
         <div class="convite-corpo">
-          <p class="convite-titulo">Jantar no jardim</p>
-          <p class="convite-faixa" data-item="faixa">Sábado, às 19h</p>
-          <label for="convidado">Seu nome</label>
-          <input id="convidado" data-item="campo" type="text" autocomplete="off" placeholder="Como está no convite" />
-          <button type="button" data-item="alvo">Confirmar presença</button>
+          <div class="peca" data-item="faixa"><p class="convite-faixa">Sábado, 13 de março, às 19h</p></div>
+          <div class="peca" data-item="texto"><p class="convite-texto">Leve um casaco: a mesa fica ao ar livre.</p></div>
+          <div class="peca" data-item="campo"><label for="convidado">Seu nome</label><input id="convidado" type="text" autocomplete="off" placeholder="Como está no convite" /></div>
+          <div class="peca" data-item="alvo"><button type="button" class="convite-botao">Reservar lugar</button></div>
         </div>
       </div>
     </div>
-    <div class="laudo">
-      <h2 data-letras>Ache o defeito</h2>
-      <p>O verificador abre a página em três tamanhos de tela e mede tudo. Esta é uma versão pequena dele, conferindo de verdade o convite de exemplo.</p>
-      <p class="laudo-titulo" id="laudo-titulo" aria-live="polite">Resultado</p>
+    <div class="laudo-lista">
+      <p class="laudo-titulo" id="laudo-titulo" aria-live="polite">Conferindo</p>
       <ul id="laudo"></ul>
-      <button class="botao" type="button" id="refazer" hidden>Quebrar de novo</button>
+      <button class="botao" type="button" id="refazer">Corrigir tudo</button>
     </div>
   </section>
 </Caso>
 <script>
   import { aoAbrir } from '../../scripts/app';
+  aoAbrir('#comparar', () => import('../../scripts/comparador').then((m) => m.iniciar()));
   aoAbrir('#conferidor', () => import('../../scripts/conferidor').then((m) => m.iniciar()));
 </script>

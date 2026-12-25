@@ -112,7 +112,8 @@ function prender(sinal: AbortSignal) {
     const { left, width } = el.getBoundingClientRect();
     Object.assign(el.style, { position: 'fixed', top: '0', left: `${left}px`, width: `${width}px` });
     // Quem navega por foco (leitor de tela, teclado externo) chega ao bloco mesmo fora da tela
-    el.addEventListener('focusin', () => {
+    el.addEventListener('focusin', (e) => {
+      if (!(e.target as Element).matches(':focus-visible')) return;
       const { ancora } = presos.find((p) => p.el === el)!;
       if (distancia(ancora)) scrollTo(0, ancora.topo + ancora.preso * 0.45);
     }, { signal: sinal });
@@ -162,7 +163,7 @@ gsap.ticker.add((tempo, delta) => {
 
 /* ---------- Leitura: as esferas mudam de cor atrás de texto ---------- */
 
-const TEXTOS = '.capa-pe, #frase, .passa span, .projeto-texto, .legenda, .ia-topo, .ia li, .trajetoria .titulo, .trajetoria ol, .faixa, .contato .titulo, .contato-corpo, .rodape, .caso .titulo, .abertura, .caso dl, .prosa, .bloco h2, .numero, .temas, .nota, .laudo, .proximo-rotulo, .erro > div';
+const TEXTOS = '.capa-pe, #frase, .passa span, .projeto-texto, .legenda, .ia-topo, .ia li, .trajetoria .titulo, .trajetoria ol, .faixa, .contato .titulo, .contato-corpo, .rodape, .caso .titulo, .abertura, .caso dl, .prosa, .bloco h2, .numero, .temas, .nota, .laudo, .laudo-lista, .demo-comparar h2, .comparador-rotulos, .proximo-rotulo, .erro > div';
 const aVista = new Set<HTMLElement>();
 let vigiaTextos: IntersectionObserver | undefined;
 
