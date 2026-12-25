@@ -1,0 +1,39 @@
+---
+import Caso from '../../layouts/Caso.astro';
+---
+<Caso slug="evento-e-checkout" abertura="De um lado, quem organiza monta o evento. Do outro, quem vai participar paga a inscrição. Trabalhei nas duas pontas.">
+  <section class="bloco">
+    <h2 data-letras>Criação de eventos</h2>
+    <div class="prosa">
+      <p>É o fluxo principal de uma plataforma de inscrições: tudo o que vem depois parte dele. Participei da refatoração, com foco em simplificar a jornada e deixar o front‑end mais fácil de manter.</p>
+    </div>
+  </section>
+
+  <section class="bloco">
+    <h2 data-letras>Novo checkout</h2>
+    <div class="prosa">
+      <p>É o momento em que a pessoa já decidiu ir e só falta concluir. Participei do novo checkout, com foco em uma compra mais clara.</p>
+    </div>
+  </section>
+
+  <section class="bloco demo-evento" id="evento">
+    <div class="criador" role="group" aria-label="Dados do evento de exemplo">
+      <h2 data-letras>Monte um evento</h2>
+      <p>Mude o que quiser aqui e veja o checkout acompanhar.</p>
+      <div class="campos">
+        <label class="campo inteiro">Nome do evento<input id="ev-nome" type="text" maxlength="40" value="Oficina de cerâmica" autocomplete="off" /></label>
+        <label class="campo">Data<input id="ev-data" type="date" value="2027-03-20" min="2027-01-01" max="2030-12-31" /></label>
+        <div class="campo"><label for="ev-valor">Valor</label><span class="valor"><output id="ev-valor-texto" for="ev-valor">R$ 80</output><input id="ev-valor" type="range" min="0" max="300" step="10" value="80" /></span></div>
+        <label class="chave inteiro"><input id="ev-lote" type="checkbox" role="switch" checked /><span></span>Abrir um segundo lote, mais caro</label>
+      </div>
+    </div>
+    <div class="aparelho">
+      <div class="checkout" id="checkout" aria-label="Checkout de exemplo" role="group"></div>
+    </div>
+    <p class="nota">Exemplo feito para este portfólio, com dados fictícios. Não é uma tela da E&#8209;inscrição, e nada é cobrado.</p>
+  </section>
+</Caso>
+<script>
+  import { aoAbrir } from '../../scripts/app';
+  aoAbrir('#evento', () => import('../../scripts/evento').then((m) => m.iniciar()));
+</script>

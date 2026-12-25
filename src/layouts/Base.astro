@@ -2,8 +2,7 @@
 import { matriz } from '../qr';
 import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
-import anybody from '@fontsource-variable/anybody/files/anybody-latin-standard-normal.woff2?url';
-import archivo from '@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2?url';
+import fonte from '../fontes/ll-grotesca.woff2?url';
 
 interface Props { titulo: string; descricao: string; pagina: string; fundo?: string; tinta?: string; imagem?: string; indexar?: boolean }
 const { titulo, descricao, pagina, fundo = '#EDEDEF', tinta = '#0B0B0F', imagem = '/assets/previa.jpg', indexar = true } = Astro.props;
@@ -25,9 +24,8 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:image" content={new URL(imagem, Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/assets/icone.svg" type="image/svg+xml" />
-    <link rel="preload" href={anybody} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
-    <Fragment set:html={`<style>@font-face{font-family:Anybody;src:url(${anybody}) format('woff2');font-weight:100 900;font-stretch:50% 150%;font-display:swap}@font-face{font-family:Archivo;src:url(${archivo}) format('woff2');font-weight:100 900;font-display:swap}</style>`} />
+    <link rel="preload" href={fonte} as="font" type="font/woff2" crossorigin />
+    <Fragment set:html={`<style>@font-face{font-family:'LL Grotesca';src:url(${fonte}) format('woff2');font-weight:400 800;font-stretch:100% 125%;font-display:swap}</style>`} />
     <ClientRouter />
     <script is:inline>document.documentElement.classList.add('js');</script>
     <script is:inline defer src="/_vercel/insights/script.js"></script>
@@ -36,12 +34,13 @@ const url = new URL(Astro.url.pathname, Astro.site);
   <body data-pagina={pagina} data-matriz={matriz}>
     <a class="pular" href="#conteudo">Pular para o conteúdo</a>
     <div id="altura" aria-hidden="true"></div>
-    <canvas id="enxame" aria-hidden="true" transition:persist transition:name="enxame"></canvas>
+    <canvas id="enxame" aria-hidden="true" transition:persist transition:name="none"></canvas>
     <div id="cursor" aria-hidden="true" transition:persist><span></span></div>
     <header class="topo" transition:name="topo">
-      <a class="marca" href="/">Leonardo Lima</a>
+      <a class="marca" href="/">Leonardo<span class="so-grande">&nbsp;Lima</span></a>
       <nav aria-label="Principal">
         <a href="/#projetos">Projetos</a>
+        <a href="/#ia">IA</a>
         <a href="/#trajetoria">Trajetória</a>
         <a href="/#contato">Contato</a>
       </nav>

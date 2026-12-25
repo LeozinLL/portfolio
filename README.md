@@ -2,14 +2,14 @@
 
 [leonardollr.vercel.app](https://leonardollr.vercel.app)
 
-Dez mil esferas em WebGL atravessam o site inteiro e mudam de forma conforme a página rola: viram Saturno, um rio, um QR Code que funciona, uma pista de dança e uma página quebrada que se conserta.
+Dez mil esferas em WebGL atravessam o site inteiro e mudam de forma conforme a página rola: viram Saturno, um rio, um QR Code que funciona, um ingresso, uma pista de dança e uma página quebrada que se conserta. Elas ficam sempre atrás do texto e somem onde há algo para ler.
 
 ## Feito com
 
 - Astro e TypeScript
 - GSAP (ScrollTrigger e SplitText) e Lenis
 - OGL, com shaders próprios
-- Fontes Anybody e Archivo
+- Uma fonte só, recortada da Mona Sans
 
 ## Como rodar
 

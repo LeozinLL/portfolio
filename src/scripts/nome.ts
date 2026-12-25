@@ -1,73 +1,87 @@
 /**
- * Letras elásticas. A fonte Anybody varia de 50% a 150% de largura; cada letra recebe a sua,
- * e a conta garante que a palavra sempre feche exatamente na largura da caixa.
+ * O nome ocupa a largura exata da página. Com o mouse por perto, as letras vizinhas
+ * alargam um pouco e as outras cedem espaço, sem que a palavra mude de tamanho.
  */
-const MIN = 50;
-const MAX = 150;
+const MIN = 100;
+const MAX = 125;
+const ONDA = 9;
 
 interface Letra { el: HTMLElement; a: number; b: number; atual: number; centro: number }
 
 export function nomeElastico(linhas: HTMLElement[], sinal: AbortSignal, calmo: boolean) {
   const palavras = linhas.map((linha) => {
     const texto = linha.textContent!.trim();
-    linha.setAttribute('aria-hidden', 'true');
-    // Fora por posição absoluta e deslocamento: a largura muda a cada quadro sem empurrar nada na página
-    linha.replaceChildren(...[...texto].map((c) => {
-      const letra = Object.assign(document.createElement('span'), { className: 'letra' });
-      letra.append(Object.assign(document.createElement('span'), { textContent: c, className: 'miolo' }));
-      return letra;
-    }));
-    return { linha, letras: [...linha.children].map((el) => ({ el, a: 0, b: 0, atual: 100, centro: 0 }) as Letra), largura: 0 };
+    // Régua invisível com a palavra inteira: dela saem as posições já com o ajuste entre pares de letras
+    const regua = Object.assign(document.createElement('span'), { className: 'regua', textContent: texto });
+    const letras = [...texto].map((c) => {
+      const el = Object.assign(document.createElement('span'), { className: 'letra' });
+      el.append(Object.assign(document.createElement('span'), { textContent: c, className: 'miolo' }));
+      return { el, a: 0, b: 0, atual: MIN, centro: 0 } as Letra;
+    });
+    linha.replaceChildren(regua, ...letras.map((l) => l.el));
+    return { linha, regua, letras, largura: 0 };
   });
 
-  const largar = (el: HTMLElement, v: number) => (el.style.fontVariationSettings = `'wdth' ${v.toFixed(1)}`);
+  const avancos = (regua: HTMLElement, largura: number) => {
+    regua.style.fontStretch = `${largura}%`;
+    const trecho = document.createRange();
+    const texto = regua.firstChild!;
+    const pontas = Array.from({ length: texto.textContent!.length + 1 }, (_, i) => {
+      trecho.setStart(texto, 0);
+      trecho.setEnd(texto, i);
+      return i ? trecho.getBoundingClientRect().width : 0;
+    });
+    return pontas.slice(1).map((p, i) => p - pontas[i]!);
+  };
 
+  let pronto = false;
   function medir() {
     for (const p of palavras) {
       p.linha.style.fontSize = '100px';
-      p.letras.forEach((l) => largar(l.el, MIN));
-      const finas = p.letras.map((l) => l.el.getBoundingClientRect().width);
-      p.letras.forEach((l) => largar(l.el, MAX));
-      const largas = p.letras.map((l) => l.el.getBoundingClientRect().width);
+      const [finas, largas] = [avancos(p.regua, MIN), avancos(p.regua, MAX)];
       p.largura = p.linha.clientWidth;
-      const base = Number(p.linha.dataset.largura ?? 100);
+      const base = Number(p.linha.dataset.largura ?? 114);
       p.letras.forEach((l, i) => {
         l.b = (largas[i]! - finas[i]!) / (MAX - MIN);
         l.a = finas[i]! - l.b * MIN;
       });
       const total = p.letras.reduce((s, l) => s + l.a + l.b * base, 0);
-      const corpo = Math.min((p.largura / total) * 100, innerHeight * 0.44);
+      // O espaço negativo depois da última letra a empurraria para fora da margem
+      const sobra = 0.03;
+      const corpo = Math.min(p.largura / (total / 100 + sobra), innerHeight * 0.4);
+      p.largura -= corpo * sobra;
       p.linha.style.fontSize = `${corpo}px`;
       p.letras.forEach((l) => {
         l.a *= corpo / 100;
         l.b *= corpo / 100;
-        l.atual = MIN;
+        l.atual = base;
       });
     }
+    pronto = false;
   }
 
   const mouse = { x: -1, y: 0, dentro: false };
   addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') Object.assign(mouse, { x: e.clientX, y: e.clientY, dentro: true }); }, { signal: sinal });
-  addEventListener('resize', () => medir(), { signal: sinal });
+  addEventListener('resize', medir, { signal: sinal });
   medir();
 
-  return (tempo: number) => {
-    if (scrollY > innerHeight) return;
-    palavras.forEach((p, k) => {
+  return () => {
+    // Sem mouse nada muda: desenha uma vez e descansa
+    if (pronto && (calmo || !mouse.dentro || scrollY > innerHeight)) return;
+    for (const p of palavras) {
       const caixa = p.linha.getBoundingClientRect();
+      const perto = !calmo && mouse.dentro && mouse.y > caixa.top - 60 && mouse.y < caixa.bottom + 60;
       let x = caixa.left;
       const desejo = p.letras.map((l) => {
         const w = l.a + l.b * l.atual;
         l.centro = x + w / 2;
         x += w;
-        if (calmo) return 0;
-        const perto = mouse.dentro && mouse.y > caixa.top - 90 && mouse.y < caixa.bottom + 90;
-        return perto ? 95 * Math.exp(-(((mouse.x - l.centro) / (p.largura * 0.16)) ** 2)) : 34 * Math.sin(tempo * 1.1 - (l.centro / innerWidth) * 5 + k * 1.6);
+        return perto ? ONDA * Math.exp(-(((mouse.x - l.centro) / (p.largura * 0.2)) ** 2)) : 0;
       });
       // Procura a largura de base que faz a soma bater com a caixa
       const alvo = Math.min(p.largura, p.letras.reduce((s, l) => s + l.a + l.b * MAX, 0));
-      let [baixo, alto] = [-60, 260];
-      for (let i = 0; i < 14; i++) {
+      let [baixo, alto] = [MIN - ONDA, MAX + ONDA];
+      for (let i = 0; i < 12; i++) {
         const meio = (baixo + alto) / 2;
         const soma = p.letras.reduce((s, l, j) => s + l.a + l.b * Math.min(MAX, Math.max(MIN, meio + desejo[j]!)), 0);
         if (soma > alvo) alto = meio;
@@ -75,11 +89,12 @@ export function nomeElastico(linhas: HTMLElement[], sinal: AbortSignal, calmo: b
       }
       let fim = 0;
       p.letras.forEach((l, j) => {
-        l.atual += (Math.min(MAX, Math.max(MIN, baixo + desejo[j]!)) - l.atual) * (calmo ? 1 : 0.11);
-        largar(l.el, l.atual);
+        l.atual += (Math.min(MAX, Math.max(MIN, baixo + desejo[j]!)) - l.atual) * (pronto ? 0.06 : 1);
+        l.el.style.fontStretch = `${l.atual.toFixed(2)}%`;
         l.el.style.translate = `${fim.toFixed(2)}px 0`;
         fim += l.a + l.b * l.atual;
       });
-    });
+    }
+    pronto = true;
   };
 }

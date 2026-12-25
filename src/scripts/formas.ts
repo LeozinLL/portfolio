@@ -10,7 +10,7 @@ export interface Forma {
   gesto: number;
 }
 
-export const GESTO = { nenhum: 0, gira: 1, onda: 2, rio: 3, flutua: 4 } as const;
+export const GESTO = { nenhum: 0, gira: 1, onda: 2, rio: 3, flutua: 4, laco: 5 } as const;
 
 function acaso(semente: number) {
   return () => {
@@ -189,6 +189,50 @@ export function mola(): Forma {
   );
 }
 
+/** Ingresso: picote nas bordas, linha de destaque e código de barras no canhoto */
+export function ingresso(): Forma {
+  const [l, a, corte] = [5.6, 2.9, 1.35];
+  const passo = 0.0395;
+  const barras = [0.1, 0.05, 0.16, 0.05, 0.1, 0.2, 0.05, 0.12, 0.05, 0.16, 0.1];
+  const naBarra = (y: number) => {
+    let em = -1.0;
+    for (const [i, b] of barras.entries()) {
+      if (y >= em && y < em + b) return i % 2 === 0 || i > 8;
+      em += b + 0.075;
+    }
+    return false;
+  };
+  // Título, duas linhas de dados e o valor
+  const linhas = [[-2.35, 0.62, 2.7, 0.42], [-2.35, 0.12, 1.75, 0.15], [-2.35, -0.2, 2.2, 0.15], [-2.35, -0.98, 1.15, 0.36]] as const;
+  const pontos: Ponto[] = [];
+  for (let y = -a / 2; y <= a / 2; y += passo)
+    for (let x = -l / 2; x <= l / 2; x += passo) {
+      if ([a / 2, -a / 2].some((b) => Math.hypot(x - corte, y - b) < 0.27)) continue;
+      const canto = Math.hypot(Math.max(0, Math.abs(x) - l / 2 + 0.22), Math.max(0, Math.abs(y) - a / 2 + 0.22));
+      if (canto > 0.22) continue;
+      if (Math.abs(x - corte) < 0.035 && Math.abs(((y * 6) % 1 + 1) % 1 - 0.5) < 0.28) continue;
+      const claro = linhas.some(([lx, ly, w, h]) => x > lx && x < lx + w && y > ly && y < ly + h) || (x > corte + 0.42 && x < l / 2 - 0.38 && naBarra(y));
+      pontos.push([x, y, 0, passo * 0.56, claro ? 1 : 0]);
+    }
+  const r = acaso(17);
+  while (pontos.length > TOTAL) pontos.splice(Math.floor(r() * pontos.length), 1);
+  return montar(pontos, GESTO.flutua, 18);
+}
+
+/** Laço sem fim: as esferas correm em um oito deitado. x guarda a posição no curso. */
+export function laco(): Forma {
+  const r = acaso(19);
+  return montar(
+    Array.from({ length: TOTAL }, () => {
+      const a = r() * Math.PI * 2;
+      const d = Math.sqrt(r()) * 0.36;
+      return [r(), Math.cos(a) * d, Math.sin(a) * d, 0.02 + r() ** 3 * 0.05, 0] as Ponto;
+    }),
+    GESTO.laco,
+    20,
+  );
+}
+
 /** Texto em esferas, com três camadas de profundidade */
 export function palavra(texto: string, fonte: string, { semente = 12, peso = 900, pingo = false } = {}): Forma {
   const tela = document.createElement('canvas');
@@ -208,7 +252,7 @@ export function palavra(texto: string, fonte: string, { semente = 12, peso = 900
   return montar(
     Array.from({ length: TOTAL }, () => {
       const [x, y] = dentro[Math.floor(r() * dentro.length)] ?? [320, 200];
-      return [(x + r() * 2 - 320) / 112, (215 - y - r() * 2) / 112, (r() - 0.5) * 0.6, 0.042 + r() * 0.022, pingo && x > 330 && y < 118 ? 1 : 0] as Ponto;
+      return [(x + r() * 2 - 320) / 112, (215 - y - r() * 2) / 112, (r() - 0.5) * 0.6, 0.042 + r() * 0.022, pingo && x > 330 && y < 128 ? 1 : 0] as Ponto;
     }),
     GESTO.flutua,
     semente,

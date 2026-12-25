@@ -5,38 +5,46 @@ import { LINKEDIN } from '../qr';
 
 const tecnologias = [
   ['React', 'react'], ['React Native', 'react'], ['TypeScript', 'typescript'], ['JavaScript', 'javascript'], ['Astro', 'astro'], ['Angular', 'angular'],
-  ['Tailwind CSS', 'tailwindcss'], ['Cloudflare', 'cloudflareworkers'], ['Mantine', 'mantine'], ['Figma', 'figma'], ['Vitest', 'vitest'], ['Python', 'python'],
+  ['Tailwind CSS', 'tailwindcss'], ['Claude Code', 'claude'], ['Cloudflare', 'cloudflareworkers'], ['Mantine', 'mantine'], ['Figma', 'figma'], ['Vitest', 'vitest'], ['Python', 'python'],
 ] as const;
 const faixas = [tecnologias.slice(0, 6), tecnologias.slice(6)];
 
 const trajetoria = [
   ['2026', 'Drop', 'Criei e desenvolvo a plataforma de sites para DJs.'],
-  ['2026', 'Front-end pleno, E‑inscrição', 'Redesenho do fluxo de criação de eventos e modernização do checkout.'],
-  ['2023', 'Front-end júnior, E‑inscrição', 'E-i Check-in, do planejamento à publicação. Destaque do trimestre na empresa.'],
-  ['2022', 'Estágio em front-end, E‑inscrição', 'Interfaces em React para aplicações usadas por milhares de pessoas.'],
+  ['2026', 'Front‑end pleno, E‑inscrição', 'Participei da refatoração da criação de eventos, o fluxo principal da plataforma, e do novo checkout.'],
+  ['2023', 'Front‑end júnior, E‑inscrição', 'Aplicativo de credenciamento E-i Check-in, do planejamento à publicação nas lojas.'],
+  ['2022', 'Estágio em front‑end, E‑inscrição', 'Interfaces em React para aplicações usadas por milhares de pessoas.'],
   ['2020', 'Sistemas de Informação, UFF', 'Bacharelado na Universidade Federal Fluminense, concluído em 2026.'],
 ] as const;
 
+const usoDeIa: [string, string, { texto: string; url: string }?][] = [
+  ['Contexto antes do pedido', 'No Drop, as regras, os comandos e as decisões ficam escritos no repositório. O agente lê tudo antes de mexer em qualquer arquivo.', { texto: 'Ver o Drop', url: '/projetos/drop' }],
+  ['Instrução que se reaproveita', 'O que eu explicaria duas vezes vira uma skill. A de sites profissionais é de código aberto e funciona no Claude, no Cursor e no Codex.', { texto: 'Ver a skill', url: '/projetos/sites-profissionais' }],
+  ['Nada vai ao ar sem conferência', 'Testes automáticos no código e um verificador que abre a página em três tamanhos de tela para achar o que quebrou.'],
+  ['IA dentro do produto', 'Me interessa principalmente quando ela poupa esforço de quem usa ou melhora o trabalho de quem está por trás.'],
+];
+
 const legendas: Record<string, { grande: string; toque?: string }> = {
   'ei-check-in': { grande: 'São 10 mil esferas, uma para cada pessoa. E o QR Code funciona: aponte a câmera.', toque: 'São 10 mil esferas, uma para cada pessoa. O QR Code é de verdade e abre o meu LinkedIn.' },
+  'evento-e-checkout': { grande: 'Agora elas são um ingresso: é o que liga quem cria o evento a quem compra.' },
   drop: { grande: 'As mesmas 10 mil esferas, agora na pista. Passe o mouse.', toque: 'As mesmas 10 mil esferas, agora na pista.' },
   'sites-profissionais': { grande: 'Uma página quebrada. Continue rolando que ela se conserta.' },
 };
 ---
 <Base
   titulo="Leonardo Lima, desenvolvedor front-end"
-  descricao="Desenvolvedor front-end em Niterói. Interfaces web e mobile com React, React Native e TypeScript."
+  descricao="Desenvolvedor front-end em Niterói. Interfaces web e mobile com React, React Native, TypeScript e IA no processo."
   pagina="inicio"
 >
   <section class="capa" data-cena="saturno">
     <h1 class="nome">
       <span class="so-leitor">Leonardo Lima, desenvolvedor front-end</span>
-      <span class="nome-linha" data-largura="86" aria-hidden="true">Leonardo</span>
-      <span class="nome-linha nome-lima" data-largura="120" aria-hidden="true">Lima</span>
+      <span class="nome-linha" data-largura="116" aria-hidden="true">Leonardo</span>
+      <span class="nome-linha nome-lima" data-largura="116" aria-hidden="true">Lima</span>
     </h1>
     <div class="capa-pe">
-      <p class="capa-cargo" data-surge>Desenvolvedor front-end</p>
-      <p data-surge>React, React Native<br />e TypeScript</p>
+      <p class="capa-cargo" data-surge>Desenvolvedor front‑end</p>
+      <p data-surge>React, React Native<br />TypeScript e IA</p>
       <p data-surge>Niterói, Rio de Janeiro<br />Aberto a vagas e projetos</p>
       <p class="contador" aria-hidden="true"><span id="contador">10.000</span> esferas</p>
     </div>
@@ -49,9 +57,14 @@ const legendas: Record<string, { grande: string; toque?: string }> = {
   <div id="projetos">
     <h2 class="so-leitor">Projetos</h2>
     {projetos.map((p, i) => (
-      <section class:list={['projeto', `projeto-${i}`]} data-cena={p.slug} aria-labelledby={`t-${p.slug}`}>
-        <div class="palco atras"><h3 class="passa" id={`t-${p.slug}`}><span>{p.nome}</span></h3></div>
+      <section class="projeto" data-cena={p.slug} aria-labelledby={`t-${p.slug}`}>
         <div class="palco">
+          <h3 class={`passa letreiro letreiro-${p.slug}`} id={`t-${p.slug}`}><span>{p.nome}</span></h3>
+          <div class="vaga">{i === 0 && <a href={LINKEDIN} aria-label="Abrir o LinkedIn de Leonardo Lima" />}</div>
+          <p class="legenda">
+            <span class="com-mouse">{legendas[p.slug]!.grande}</span>
+            <span class="com-toque">{legendas[p.slug]!.toque ?? legendas[p.slug]!.grande}</span>
+          </p>
           <a class="cartao" href={`/projetos/${p.slug}`} data-cursor="Abrir" aria-label={`Abrir o projeto ${p.nome}`}>
             <img src={`/assets/capa-${p.slug}.webp`} srcset={`/assets/capa-${p.slug}-800.webp 800w, /assets/capa-${p.slug}.webp 1600w`} sizes="(max-width: 800px) 88vw, 46vw" width="1600" height="1000" alt={p.capa} loading="lazy" transition:name={`capa-${p.slug}`} />
           </a>
@@ -59,15 +72,29 @@ const legendas: Record<string, { grande: string; toque?: string }> = {
             <p>{p.resumo}</p>
             <a class="botao" href={`/projetos/${p.slug}`}>Ver o projeto</a>
           </div>
-          <p class="legenda">
-            <span class="com-mouse">{legendas[p.slug]!.grande}</span>
-            <span class="com-toque">{legendas[p.slug]!.toque ?? legendas[p.slug]!.grande}</span>
-          </p>
-          {i === 0 && <a class="qr-link" href={LINKEDIN} aria-label="Abrir o LinkedIn de Leonardo Lima" />}
         </div>
       </section>
     ))}
   </div>
+
+  <section id="ia" class="ia" data-cena="ia">
+    <div class="palco">
+      <div class="ia-topo">
+        <h2 class="titulo" data-letras>Como uso IA</h2>
+        <p>Trabalho com agentes de código no dia a dia, em projetos profissionais e pessoais.</p>
+      </div>
+      <div class="vaga"></div>
+    </div>
+    <ul>
+      {usoDeIa.map(([titulo, texto, link]) => (
+        <li>
+          <h3>{titulo}</h3>
+          <p>{texto}</p>
+          {link && <a href={link.url}>{link.texto}</a>}
+        </li>
+      ))}
+    </ul>
+  </section>
 
   <section id="trajetoria" class="trajetoria" data-cena="mola">
     <h2 class="titulo" data-letras>Trajetória</h2>
@@ -95,15 +122,21 @@ const legendas: Record<string, { grande: string; toque?: string }> = {
   </section>
 
   <section id="contato" class="contato" data-cena="oi">
+    <div class="vaga"></div>
     <h2 class="titulo" data-letras>Vamos conversar?</h2>
-    <div class="contato-pe">
-      <p>Estou aberto a vagas, projetos freelancer e conversas sobre front-end e interface.</p>
+    <div class="contato-corpo">
+      <p>Estou aberto a vagas, projetos freelancer e conversas sobre front‑end, interface e IA.</p>
       <a class="email" href="mailto:leonardollr2001@gmail.com" data-cursor="Escrever">leonardollr2001@gmail.com</a>
       <div class="contato-links">
-        <button class="botao" type="button" id="copiar" data-email="leonardollr2001@gmail.com">Copiar e-mail</button>
+        <button class="botao cheio" type="button" id="copiar" data-email="leonardollr2001@gmail.com" aria-live="polite">Copiar e-mail</button>
         <a class="botao" href={LINKEDIN}>LinkedIn</a>
         <a class="botao" href="https://github.com/LeozinLL">GitHub</a>
       </div>
     </div>
+    <footer class="rodape">
+      <p>Leonardo Lima, {new Date().getFullYear()}</p>
+      <p class="so-grande">Niterói, Rio de Janeiro</p>
+      <a href="#conteudo" id="subir">Voltar ao topo</a>
+    </footer>
   </section>
 </Base>

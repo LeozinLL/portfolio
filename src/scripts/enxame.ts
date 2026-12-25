@@ -16,6 +16,8 @@ export interface Cena {
   /** Onde a forma fica. Em tela em pé vale `celular`. */
   lugar: Lugar;
   celular?: Lugar;
+  /** Quantos pixels o bloco desta cena está longe do lugar: a forma rola junto com ele */
+  desvio?: () => number;
   fundo: string;
   tinta: string;
   cor1: string;
@@ -25,13 +27,17 @@ export interface Cena {
 /** Quantas unidades da cena cabem na altura da tela, com a câmera a 10 de distância */
 export const ALTURA_VISTA = 20 * Math.tan((17.5 * Math.PI) / 180);
 
+/** Quantos blocos de texto podem abrir espaço entre as esferas ao mesmo tempo */
+const ZONAS = 8;
+
 const VERTICE = /* glsl */ `#version 300 es
+#define ZONAS ${ZONAS}
 precision highp float;
 in vec4 a0; in vec4 a1; in float t0; in float t1; in vec4 sorte;
 uniform mat4 m0; uniform mat4 m1; uniform mat4 viewMatrix; uniform mat4 projectionMatrix;
 uniform float progresso, tempo, altura, gesto0, gesto1, escala0, escala1;
-uniform vec3 mouse; uniform vec2 aspecto;
-out float vTom; out float vLonge;
+uniform vec3 mouse; uniform vec2 aspecto; uniform vec4 zonas[ZONAS]; uniform float forcas[ZONAS];
+out float vTom; out float vLonge; out float vCalma;
 
 vec3 mover(vec4 a, float gesto, inout float tom, inout float raio) {
   vec3 p = a.xyz;
@@ -54,6 +60,12 @@ vec3 mover(vec4 a, float gesto, inout float tom, inout float raio) {
     vec2 c = mat2(cos(g), -sin(g), sin(g), cos(g)) * p.yz * (1. + .7 * sin(s * 2.));
     p = eixo + vec3(0., c);
     raio *= smoothstep(0., .06, u) * smoothstep(1., .94, u);
+  } else if (gesto == 5.) {
+    float s = fract(p.x + tempo * (.045 + sorte.y * .02)) * 6.28318;
+    float k = 1. + sin(s) * sin(s);
+    vec3 eixo = vec3(2.55 * cos(s) / k, 3.1 * sin(s) * cos(s) / k, sin(s) * .5);
+    p = eixo + vec3(p.y, p.z, (sorte.w - .5) * .6);
+    tom = smoothstep(-.3, .3, eixo.x);
   } else if (gesto == 4.) {
     p.z += sin(tempo * 1.3 + p.x * 1.7 + p.y) * .07;
   }
@@ -87,13 +99,20 @@ void main() {
   gl_Position = projectionMatrix * vista;
   float raio = mix(rA, rB, t) * (1. + forca * .5 + voo * .15);
   gl_PointSize = max(raio * projectionMatrix[1][1] * altura / -vista.z, raio > 0. ? 1.2 : 0.);
+  // Onde há texto para ler, a esfera se desfaz na cor da página
+  vCalma = 0.;
+  vec2 ponto = gl_Position.xy / gl_Position.w;
+  for (int i = 0; i < ZONAS; i++) {
+    vec2 fora = max(abs(ponto - zonas[i].xy) - zonas[i].zw, 0.) * aspecto;
+    vCalma = max(vCalma, forcas[i] * (1. - smoothstep(0., .09, length(fora))));
+  }
   vTom = mix(tomA, tomB, t);
   vLonge = smoothstep(8., 17., -vista.z);
 }`;
 
 const FRAGMENTO = /* glsl */ `#version 300 es
 precision highp float;
-in float vTom; in float vLonge;
+in float vTom; in float vLonge; in float vCalma;
 uniform vec3 cor1a, cor2a, cor1b, cor2b, fundo; uniform float mistura;
 out vec4 saida;
 void main() {
@@ -109,7 +128,7 @@ void main() {
   float brilho = pow(max(dot(n, meio), 0.), 38.);
   float borda = pow(1. - n.z, 3.);
   vec3 final = cor * (.42 + .72 * difusa) + brilho * .55 + mix(cor, vec3(1.), .5) * borda * .14;
-  final = mix(final, fundo, vLonge * .75);
+  final = mix(final, fundo, max(vLonge * .75, vCalma));
   float a = smoothstep(1., .82, r2);
   saida = vec4(final, a);
 }`;
@@ -170,6 +189,7 @@ export class Enxame {
   private lento = 0;
   private dpr: number;
   private vista = [0, 0];
+  private cheia = 1;
 
   constructor(readonly tela: HTMLCanvasElement) {
     this.dpr = Math.min(devicePixelRatio, innerWidth < 800 ? 2 : 1.75);
@@ -195,6 +215,7 @@ export class Enxame {
         m0: u(new Mat4()), m1: u(new Mat4()), progresso: u(0), tempo: u(0), altura: u(1), gesto0: u(0), gesto1: u(0), escala0: u(1), escala1: u(1),
         mouse: u([0, 0, 0]), aspecto: u([1, 1]), cor1a: u([0, 0, 0]), cor2a: u([0, 0, 0]), cor1b: u([0, 0, 0]), cor2b: u([0, 0, 0]),
         fundo: u([1, 1, 1]), mistura: u(0),
+        zonas: u(new Array(ZONAS * 4).fill(9)), forcas: u(new Array(ZONAS).fill(0)),
       },
     });
     this.malha = new Mesh(gl, { mode: gl.POINTS, geometry: this.geometria, program: this.programa, frustumCulled: false });
@@ -209,6 +230,24 @@ export class Enxame {
     this.medir();
   }
 
+  /** Textos à vista, em pixels da janela, e quanto cada um apaga as esferas atrás dele (0 a 1) */
+  respeitar(textos: { caixa: DOMRect; forca: number }[]) {
+    const u = this.programa.uniforms;
+    const [l, a] = [innerWidth, this.cheia];
+    for (let i = 0; i < ZONAS; i++) {
+      const t = textos[i];
+      u.forcas.value[i] = t?.forca ?? 0;
+      if (!t) continue;
+      const c = t.caixa;
+      u.zonas.value.splice(i * 4, 4, ((c.left + c.width / 2) / l) * 2 - 1, 1 - ((c.top + c.height / 2) / a) * 2, c.width / l, c.height / a);
+    }
+  }
+
+  /** Altura da janela usada como régua da cena, em pixels */
+  get altura() {
+    return this.vista[1]!;
+  }
+
   usar(cenas: Cena[]) {
     this.cenas = cenas;
     this.par = -1;
@@ -221,6 +260,7 @@ export class Enxame {
     this.vista = [l, a];
     // A tela de desenho já nasce com a altura da página sem a barra; o centro da cena segue o da área visível
     const cheia = Math.max(a, this.gl.canvas.parentElement!.querySelector<HTMLElement>('#altura')?.offsetHeight ?? 0);
+    this.cheia = cheia;
     this.renderer.setSize(l, cheia);
     this.camera.perspective({ aspect: l / cheia, fov: (2 * Math.atan((ALTURA_VISTA / 20) * (cheia / a)) * 180) / Math.PI });
     this.camera.projectionMatrix[9] = a / cheia - 1;
@@ -265,6 +305,10 @@ export class Enxame {
     m.f += (m.af - m.f) * 0.07;
 
     const u = this.programa.uniforms;
+    [this.cenas[i]!, this.cenas[Math.min(i + 1, this.cenas.length - 1)]!].forEach((cena, k) => {
+      const lugar = (this.emPe && cena.celular) || cena.lugar;
+      u[`m${k}`].value[13] = (lugar.y ?? 0) - ((cena.desvio?.() ?? 0) * ALTURA_VISTA) / this.vista[1]!;
+    });
     const { cor, fundo } = pintarPagina(this.cenas, this.atual);
     u.progresso.value = p;
     u.tempo.value = this.relogio;

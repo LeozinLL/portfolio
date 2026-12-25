@@ -1,14 +1,37 @@
+interface Dados {
+  slug: string;
+  nome: string;
+  resumo: string;
+  capa: string;
+  quando: string;
+  papel?: string;
+  com?: string;
+  link?: { texto: string; url: string };
+  fundo: string;
+  tinta: string;
+}
+
 export const projetos = [
   {
     slug: 'ei-check-in',
     nome: 'E-i Check-in',
     resumo: 'O aplicativo que credenciou mais de 10 mil pessoas em um único evento. Fiz do planejamento à publicação nas lojas.',
-    capa: 'Marca e tela real do aplicativo E-i Check-in',
+    capa: 'Ilustração de uma lista de credenciamento no celular, com nomes fictícios',
     quando: '2023 a 2025',
     com: 'React Native e TypeScript',
     link: { texto: 'Ver na App Store', url: 'https://apps.apple.com/br/app/id1071614268' },
     fundo: '#DCCBFF',
     tinta: '#1A0B3B',
+  },
+  {
+    slug: 'evento-e-checkout',
+    nome: 'Evento e checkout',
+    resumo: 'Na E‑inscrição, participei da refatoração da criação de eventos, o fluxo principal da plataforma, e do novo checkout.',
+    capa: 'Ilustração de um formulário de criação de evento ao lado do checkout que ele gera',
+    quando: '2026',
+    papel: 'Front‑end, em equipe',
+    fundo: '#FFD21F',
+    tinta: '#17120A',
   },
   {
     slug: 'drop',
@@ -32,6 +55,6 @@ export const projetos = [
     fundo: '#1747FF',
     tinta: '#FFFFFF',
   },
-] as const;
+] as const satisfies readonly Dados[];
 
 export type Projeto = (typeof projetos)[number];

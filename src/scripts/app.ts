@@ -13,11 +13,11 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const temMouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const $ = <T extends HTMLElement>(s: string, em: ParentNode = document) => em.querySelector<T>(s);
-const margem = () => parseFloat(getComputedStyle($('.topo')!).paddingLeft);
 const $$ = <T extends HTMLElement>(s: string, em: ParentNode = document) => [...em.querySelectorAll<T>(s)];
 
 /* ---------- Cenas ---------- */
 
+const FONTE = '"LL Grotesca"';
 const CLARO = { fundo: '#EDEDEF', tinta: '#0B0B0F' };
 const guardadas = new Map<string, formas.Forma>();
 const forma = (nome: string, criar: () => formas.Forma) => guardadas.get(nome) ?? guardadas.set(nome, criar()).get(nome)!;
@@ -25,35 +25,40 @@ let matriz = '';
 
 const lado = (grande: Lugar, celular: Lugar) => ({ lugar: grande, celular });
 
-/** Encaixa uma forma (tamanho em unidades da cena) no espaço livre entre o título, o cartão e a legenda de um projeto */
-function encaixar(cena: Cena, slug: string, larg: number, alt: number) {
-  const secao = $(`.projeto[data-cena="${slug}"]`);
-  if (!secao) return;
-  const [titulo, cartao, legenda] = ['.passa', '.cartao', '.legenda'].map((s) => $(s, secao)!) as [HTMLElement, HTMLElement, HTMLElement];
-  const h = cartao.parentElement!.offsetHeight;
-  const estreito = innerWidth <= 800;
-  const esq = margem();
-  const dir = estreito ? innerWidth - esq : cartao.offsetLeft - 48;
-  const cima = titulo.offsetTop + titulo.offsetHeight + (estreito ? 10 : 34);
-  const baixo = (legenda.offsetHeight ? legenda.offsetTop : estreito ? cartao.offsetTop : h) - (estreito ? 12 : 26);
+/** Largura e altura de cada forma, com respiro, em unidades da cena */
+const TAMANHO: Record<string, [number, number]> = { 'ei-check-in': [4.4, 4.7], 'evento-e-checkout': [6.5, 3.8], 'sites-profissionais': [5.5, 4.4] };
+
+/** Encaixa uma forma (tamanho em unidades da cena) no espaço que o layout reservou para ela */
+function encaixar(cena: Cena, vaga: HTMLElement | null, larg: number, alt: number) {
+  if (!vaga) return;
+  const v = vaga.getBoundingClientRect();
+  // Dentro de um palco preso a vaga é medida a partir dele; no fim da página, a partir da última tela
+  const palco = vaga.closest('.palco');
+  const bloco = vaga.closest('section, .proximo')!;
+  const zero = palco ? palco.getBoundingClientRect().top : bloco.getBoundingClientRect().bottom - innerHeight;
+  const h = enxame?.altura ?? innerHeight;
   const unidade = h / ALTURA_VISTA;
-  const escala = Math.min((dir - esq) / larg, (baixo - cima) / alt) / unidade;
-  const x = estreito ? (esq + dir) / 2 : esq + (larg * escala * unidade) / 2;
-  Object.assign(cena.lugar, { x: (x - innerWidth / 2) / unidade, y: (h / 2 - (cima + baixo) / 2) / unidade, escala });
+  const escala = Math.min(v.width / larg, v.height / alt) / unidade;
+  // Em tela larga a forma encosta na margem do texto; em pé, fica no centro
+  const x = innerWidth > 800 && palco ? v.left + (larg * escala * unidade) / 2 : v.left + v.width / 2;
+  Object.assign(cena.lugar, { x: (x - innerWidth / 2) / unidade, y: (h / 2 - (v.top - zero + v.height / 2)) / unidade, escala });
   cena.celular = cena.lugar;
+  cena.desvio = () => (palco ? palco.getBoundingClientRect().top : bloco.getBoundingClientRect().bottom - innerHeight);
 }
 
 const CENAS: Record<string, () => Cena> = {
-  chuva: () => ({ forma: forma('chuva', formas.chuva), lugar: {}, ...CLARO, cor1: '#FF5A1F', cor2: '#0B0B0F' }),
-  saturno: () => ({ forma: forma('saturno', formas.saturno), ...lado({ x: 2.05, y: -0.5, rx: 0.42, rz: -0.38, escala: 0.98 }, { x: 0.1, y: 0.35, rx: 0.5, rz: -0.5, escala: 0.6 }), ...CLARO, cor1: '#FF5A1F', cor2: '#15151C' }),
-  rio: () => ({ forma: forma('rio', formas.rio), ...lado({ y: 1.55, rz: -0.1 }, { y: 1.5, rz: -0.25, escala: 0.75 }), ...CLARO, cor1: '#FF5A1F', cor2: '#15151C' }),
+  chuva: () => ({ forma: forma('chuva', formas.chuva), lugar: {}, ...CLARO, cor1: '#FF5A1F', cor2: '#C4C4CE' }),
+  saturno: () => ({ forma: forma('saturno', formas.saturno), ...lado({ x: 2.05, y: -0.5, rx: 0.42, rz: -0.38, escala: 0.98 }, { x: 0.1, y: 0.35, rx: 0.5, rz: -0.5, escala: 0.6 }), ...CLARO, cor1: '#FF5A1F', cor2: '#C4C4CE' }),
+  rio: () => ({ forma: forma('rio', formas.rio), ...lado({ y: 1.55, rz: -0.1 }, { y: 1.5, rz: -0.25, escala: 0.75 }), ...CLARO, cor1: '#FF5A1F', cor2: '#C4C4CE' }),
   'ei-check-in': () => ({ forma: forma('qr', () => formas.qr(matriz)), ...lado({ x: -2.95, y: -0.42, escala: 0.8 }, { x: 0, y: 0.98, escala: 0.44 }), fundo: '#DCCBFF', tinta: '#1A0B3B', cor1: '#35108F', cor2: '#5A21D0' }),
+  'evento-e-checkout': () => ({ forma: forma('ingresso', formas.ingresso), ...lado({ rz: 0.09, ry: 0.22 }, {}), fundo: '#FFD21F', tinta: '#17120A', cor1: '#17120A', cor2: '#FFF6D0' }),
   drop: () => ({ forma: forma('pista', formas.pista), ...lado({ y: -2.05, z: -0.6, rx: 0.34, escala: 1.12 }, { y: 0.55, z: -2.5, rx: 0.5, escala: 0.8 }), fundo: '#0A0A0D', tinta: '#F5F5F7', cor1: '#7A1FFF', cor2: '#FF7A2F' }),
   'sites-profissionais': () => ({ forma: forma('quebrada', () => formas.pagina(true)), ...lado({ x: -2.6, y: -0.5, ry: 0.35, rx: -0.12, escala: 0.74 }, { x: 0, y: 1, ry: 0.3, escala: 0.42 }), fundo: '#1747FF', tinta: '#FFFFFF', cor1: '#FFFFFF', cor2: '#FFD21F' }),
   certa: () => ({ forma: forma('certa', () => formas.pagina(false)), ...lado({ x: -2.75, y: -0.5, ry: 0.16, rx: -0.05, escala: 0.74 }, { x: 0, y: 1, ry: 0.12, escala: 0.42 }), fundo: '#1747FF', tinta: '#FFFFFF', cor1: '#FFFFFF', cor2: '#FFD21F' }),
-  mola: () => ({ forma: forma('mola', formas.mola), ...lado({ x: 3.4, rz: -0.18, escala: 1.05 }, { x: 1.5, z: -5, rz: -0.15 }), ...CLARO, cor1: '#15151C', cor2: '#FF5A1F' }),
-  oi: () => ({ forma: forma('oi', () => formas.palavra('oi', 'Anybody', { peso: 700, pingo: true })), ...lado({ x: 2.3, y: 1.15, rx: -0.08, ry: -0.24, escala: 1.12 }, { y: 1.05, ry: -0.15, escala: 0.58 }), fundo: '#FF5A1F', tinta: '#0B0B0F', cor1: '#15151C', cor2: '#FFFFFF' }),
-  erro: () => ({ forma: forma('404', () => formas.palavra('404', 'Anybody', { semente: 13 })), ...lado({ y: 0.7, ry: -0.2 }, { y: 0.9, escala: 0.44 }), ...CLARO, cor1: '#FF5A1F', cor2: '#15151C' }),
+  ia: () => ({ forma: forma('laco', formas.laco), ...lado({ rx: -0.1 }, {}), fundo: '#FFD6C2', tinta: '#1C0B05', cor1: '#1C0B05', cor2: '#FF5A1F' }),
+  mola: () => ({ forma: forma('mola', formas.mola), ...lado({ x: 3.4, rz: -0.18, escala: 1.05 }, { x: 1.5, z: -5, rz: -0.15 }), ...CLARO, cor1: '#FF5A1F', cor2: '#C4C4CE' }),
+  oi: () => ({ forma: forma('oi', () => formas.palavra('oi', FONTE, { peso: 800, pingo: true })), ...lado({ x: 2.3, y: 1.15, rx: -0.08, ry: -0.24, escala: 1.12 }, { y: 1.05, ry: -0.15, escala: 0.58 }), fundo: '#FF5A1F', tinta: '#0B0B0F', cor1: '#15151C', cor2: '#FFFFFF' }),
+  erro: () => ({ forma: forma('404', () => formas.palavra('404', FONTE, { semente: 13 })), ...lado({ y: 0.7, ry: -0.2 }, { y: 0.9, escala: 0.44 }), ...CLARO, cor1: '#FF5A1F', cor2: '#C4C4CE' }),
   /** Moldura em volta da tela, para o texto do estudo de caso respirar no meio */
   fora: () => ({ forma: forma('moldura', formas.moldura), ...lado({ z: -1 }, { z: -4 }), ...CLARO, cor1: '#FF5A1F', cor2: '#15151C' }),
 };
@@ -88,10 +93,28 @@ gsap.ticker.add((tempo, delta) => {
   if (enxame) {
     enxame.alvo = seguindo;
     if (!solto) enxame.atual = seguindo;
+    enxame.respeitar(lendo());
     enxame.quadro(delta);
   } else if (cenas.length) pintarPagina(cenas, seguindo);
   for (const f of passo) f(tempo);
 });
+
+/* ---------- Leitura: as esferas somem atrás de texto ---------- */
+
+const TEXTOS = '.capa-pe, #frase, .passa span, .projeto-texto, .legenda, .ia-topo, .ia li, .trajetoria .titulo, .trajetoria ol, .faixa, .contato .titulo, .contato-corpo, .rodape, .caso .titulo, .abertura, .caso dl, .prosa, .bloco h2, .numero, .temas, .nota, .laudo, .proximo-rotulo, .erro > div';
+const aVista = new Set<HTMLElement>();
+let vigiaTextos: IntersectionObserver | undefined;
+
+function observarTextos() {
+  aVista.clear();
+  vigiaTextos?.disconnect();
+  vigiaTextos = new IntersectionObserver((entradas) => entradas.forEach((e) => aVista[e.isIntersecting ? 'add' : 'delete'](e.target as HTMLElement)));
+  $$(TEXTOS).forEach((el) => vigiaTextos!.observe(el));
+}
+
+/** Nome e legenda ficam colados na forma do projeto: a área deles é mais justa, para não comer a borda dela */
+const justa = (c: DOMRect) => new DOMRect(c.x, c.y + 14, c.width, Math.max(0, c.height - 28));
+const lendo = () => [...aVista].map((el) => ({ caixa: el.matches('.passa span, .legenda') ? justa(el.getBoundingClientRect()) : el.getBoundingClientRect(), forca: 0.93 * Number(el.style.opacity || 1) })).filter((t) => t.forca > 0.02);
 
 /** Leva o enxame de uma cena a outra sem depender da rolagem */
 function conduzir(de: number, ate: number, duration: number, ease = 'power2.inOut') {
@@ -145,21 +168,17 @@ function vigiar() {
   }
 }
 
+/** As palavras sobem de trás da própria linha, e as quebras de linha são travadas antes de começar. Terminou, o texto volta a ser texto comum: nada fica cortado. */
 function titulos() {
   $$('[data-letras]').forEach((el) => {
-    SplitText.create(el, {
-      type: 'words,chars',
-      mask: 'chars',
-      autoSplit: true,
-      onSplit: (s) =>
-        gsap.from(s.chars, {
-          yPercent: 115,
-          rotate: 12,
-          fontVariationSettings: "'wdth' 50",
-          duration: 1.1,
-          stagger: 0.022,
-          scrollTrigger: { trigger: el, start: 'top 88%', once: true },
-        }),
+    const s = SplitText.create(el, { type: 'lines,words', mask: 'lines', linesClass: 'linha' });
+    gsap.from(s.words, {
+      yPercent: 145,
+      duration: 1,
+      ease: 'power4.out',
+      stagger: 0.07,
+      scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+      onComplete: () => s.revert(),
     });
   });
 }
@@ -171,8 +190,8 @@ function magnetico(sinal: AbortSignal) {
     const y = gsap.quickTo(el, 'y', { duration: 0.5, ease: 'power3' });
     el.addEventListener('pointermove', (e) => {
       const c = el.getBoundingClientRect();
-      x((e.clientX - c.left - c.width / 2) * 0.28);
-      y((e.clientY - c.top - c.height / 2) * 0.35);
+      x((e.clientX - c.left - c.width / 2) * 0.16);
+      y((e.clientY - c.top - c.height / 2) * 0.2);
     }, { signal: sinal });
     el.addEventListener('pointerleave', () => { x(0); y(0); }, { signal: sinal });
   });
@@ -185,23 +204,16 @@ function projetosDoInicio(sinal: AbortSignal) {
     const texto = $$('.projeto-texto, .legenda', secao);
     const vira = i % 2 ? -1 : 1;
 
-    // O nome atravessa a tela inteira enquanto a seção está presa
-    // e pousa na largura exata da página: a fonte estica até encostar nas duas margens
-    const largura = () => {
-      const medir = (w: number) => ((titulo.style.fontVariationSettings = `'wdth' ${w}`), titulo.offsetWidth);
-      const [fina, larga] = [medir(50), medir(150)];
-      const util = innerWidth - margem() * 2;
-      return Math.min(150, Math.max(50, 50 + ((util - fina) / (larga - fina)) * 100));
-    };
-    gsap.timeline({ scrollTrigger: { trigger: secao, start: 'top 85%', end: 'bottom 60%', scrub: 0.6, invalidateOnRefresh: true } })
-      .fromTo(titulo, { x: () => innerWidth, fontVariationSettings: "'wdth' 50" }, { x: () => margem(), fontVariationSettings: () => `'wdth' ${largura()}`, duration: 4.2, ease: 'power2.out' })
-      .to({}, { duration: 2.6 })
-      .to(titulo, { x: () => -innerWidth * 1.1, fontVariationSettings: "'wdth' 50", duration: 2.2, ease: 'power2.in' });
+    // O nome atravessa a tela: entra por um lado, pousa inteiro e sai pelo outro
+    gsap.timeline({ scrollTrigger: { trigger: secao, start: 'top 85%', end: 'bottom 55%', scrub: 0.5, invalidateOnRefresh: true } })
+      .fromTo(titulo, { x: () => innerWidth * vira }, { x: 0, duration: 3.6, ease: 'power3.out' })
+      .to({}, { duration: 4 })
+      .to(titulo, { x: () => -innerWidth * 1.05 * vira, duration: 2, ease: 'power2.in' });
 
     // O cartão entra voando de um lado, pousa e sai pelo outro
     gsap.timeline({ scrollTrigger: { trigger: secao, start: 'top 45%', end: 'bottom 35%', scrub: 0.8 } })
       .fromTo(cartao, { xPercent: 125 * vira, yPercent: 60, rotateY: -65 * vira, rotateX: 25, rotate: 14 * vira, scale: 0.7, transformPerspective: 1400 }, { xPercent: 0, yPercent: 0, rotateY: 0, rotateX: 0, rotate: 0, scale: 1, duration: 3, ease: 'power3.out' })
-      .from(texto, { yPercent: 60, autoAlpha: 0, duration: 1, stagger: 0.18, ease: 'power2.out' }, 1.4)
+      .from(texto, { yPercent: 60, autoAlpha: 0, duration: 1, stagger: 0.18, ease: 'power2.out' }, 2.6)
       .to({}, { duration: 2.6 })
       .to(texto, { autoAlpha: 0, duration: 0.7, ease: 'power1.in' })
       .to(cartao, { xPercent: -150 * vira, yPercent: -35, rotateY: 55 * vira, rotate: -12 * vira, scale: 0.8, duration: 2, ease: 'power2.in' }, '<');
@@ -234,9 +246,13 @@ function trajetoria() {
   $$('.trajetoria li').forEach((li) => {
     gsap.timeline({ scrollTrigger: { trigger: li, start: 'top 86%', once: true } })
       .from(li, { '--traco': 0, duration: 1.2 })
-      .from($('.ano', li)!, { xPercent: -60, autoAlpha: 0, fontVariationSettings: "'wdth' 50" }, 0.1)
+      .from($('.ano', li)!, { y: 34, autoAlpha: 0 }, 0.1)
       .from($$('h3, div > p', li), { y: 34, autoAlpha: 0, stagger: 0.07 }, 0.18);
   });
+}
+
+function ia() {
+  $$('.ia li').forEach((li) => gsap.from(li, { y: 60, autoAlpha: 0, scrollTrigger: { trigger: li, start: 'top 84%', once: true } }));
 }
 
 function faixas() {
@@ -255,7 +271,7 @@ function faixas() {
       x += sentido * rumo * (1.1 + ritmo * 0.55);
       if (x <= -l) x += l;
       if (x > 0) x -= l;
-      faixa.style.transform = `translate3d(${x}px, 0, 0) skewX(${sentido * rumo * ritmo * -0.22}deg)`;
+      faixa.style.transform = `translate3d(${x}px, 0, 0)`;
     });
   });
 }
@@ -264,12 +280,11 @@ function estudoDeCaso() {
   gsap.from('.abertura, .caso-intro dl > div', { y: 40, autoAlpha: 0, stagger: 0.08, delay: 0.45 });
   gsap.fromTo('.caso-capa img', { scale: 1 }, { scale: 1.12, yPercent: 5, ease: 'none', scrollTrigger: { trigger: '.caso-capa', start: 'top top', end: 'bottom top', scrub: true } });
   $$('.prosa > p, .laudo > p, .nota').forEach((el) => gsap.from(el, { y: 36, autoAlpha: 0, scrollTrigger: { trigger: el, start: 'top 90%', once: true } }));
-  $$('.lista, .navegador, .aparelho').forEach((el) => gsap.from(el, { y: 120, rotateX: -18, rotate: 2.5, transformPerspective: 1200, duration: 1.3, scrollTrigger: { trigger: el, start: 'top 92%', once: true } }));
+  $$('.lista, .navegador, .aparelho, .criador').forEach((el) => gsap.from(el, { y: 120, rotateX: -18, rotate: 2.5, transformPerspective: 1200, duration: 1.3, scrollTrigger: { trigger: el, start: 'top 92%', once: true } }));
   $$('[data-inclina]').forEach((el) => gsap.fromTo(el, { rotate: 9, y: 140 }, { rotate: -5, y: -60, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: 0.8 } }));
   $$('[data-conta]').forEach((el) => {
     const c = { v: 0 };
     const fmt = new Intl.NumberFormat('pt-BR');
-    gsap.fromTo(el, { fontVariationSettings: "'wdth' 50" }, { fontVariationSettings: "'wdth' 150", duration: 2, scrollTrigger: { trigger: el, start: 'top 85%', once: true } });
     gsap.to(c, { v: Number(el.dataset.conta), duration: 2, onUpdate: () => (el.textContent = fmt.format(Math.round(c.v))), scrollTrigger: { trigger: el, start: 'top 85%', once: true } });
   });
   const proximo = $('.proximo img');
@@ -343,7 +358,7 @@ function montar() {
   let primeira = 1;
 
   if (pagina === 'inicio') {
-    lista = ['chuva', 'saturno', 'rio', 'ei-check-in', 'drop', 'sites-profissionais', 'certa', 'mola', 'oi'];
+    lista = ['chuva', 'saturno', 'rio', 'ei-check-in', 'evento-e-checkout', 'drop', 'sites-profissionais', 'certa', 'ia', 'mola', 'oi'];
     $$('[data-cena]').forEach((el) => el.dataset.cena !== 'saturno' && marcas.push({ el, cena: lista.indexOf(el.dataset.cena!) }));
   } else if (caso) {
     lista = [caso.projeto === 'sites-profissionais' ? 'certa' : caso.projeto!, 'fora', caso.proximo!];
@@ -374,6 +389,7 @@ function montar() {
     if (pagina === 'inicio') {
       projetosDoInicio(signal);
       frase();
+      ia();
       trajetoria();
       faixas();
       gsap.to('.nome', { yPercent: -22, ease: 'none', scrollTrigger: { trigger: '.capa', start: 'top top', end: 'bottom top', scrub: true } });
@@ -382,18 +398,33 @@ function montar() {
   });
   copiar(signal);
   vigiar();
+  observarTextos();
+  $('#subir')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (lenis) lenis.scrollTo(0, { duration: 2.4 });
+    else scrollTo(0, 0);
+  }, { signal });
 
   const remedir = () => {
     if (pagina === 'inicio') {
       // Em tela em pé, Saturno fica logo abaixo do nome, qualquer que seja a altura do aparelho
       const [nome, pe] = [$('.nome-lima')!, $('.capa-pe')!];
       const h = $('.capa')!.offsetHeight;
+      cenas[1]!.desvio = () => $('.capa')!.getBoundingClientRect().top;
+      cenas[2]!.desvio = () => $('.frase > div')!.getBoundingClientRect().top;
       const base = $('.nome')!.offsetTop + nome.offsetTop + nome.offsetHeight;
       const meio = base + (pe.offsetTop - base) * 0.42;
       cenas[1]!.celular = { x: 0.1, y: ((h / 2 - meio) / h) * ALTURA_VISTA, rx: 0.5, rz: -0.5, escala: 0.56 };
-      encaixar(cenas[3]!, 'ei-check-in', 4.4, 4.4);
-      encaixar(cenas[5]!, 'sites-profissionais', 5.5, 4.1);
-      encaixar(cenas[6]!, 'sites-profissionais', 5.5, 4.1);
+      const vaga = (nome: string) => $(`[data-cena="${nome}"] .vaga`);
+      encaixar(cenas[3]!, vaga('ei-check-in'), ...TAMANHO['ei-check-in']!);
+      encaixar(cenas[4]!, vaga('evento-e-checkout'), ...TAMANHO['evento-e-checkout']!);
+      encaixar(cenas[6]!, vaga('sites-profissionais'), ...TAMANHO['sites-profissionais']!);
+      encaixar(cenas[7]!, vaga('sites-profissionais'), ...TAMANHO['sites-profissionais']!);
+      encaixar(cenas[8]!, vaga('ia'), 6, 3);
+      encaixar(cenas[10]!, vaga('oi'), 3.1, 3);
+      enxame?.usar(cenas);
+    } else if (caso && TAMANHO[caso.proximo!]) {
+      encaixar(cenas[2]!, $('.proximo .vaga'), ...TAMANHO[caso.proximo!]!);
       enxame?.usar(cenas);
     }
     medirTrechos(marcas); seguirRolagem(primeira); };
@@ -405,7 +436,9 @@ function montar() {
     seguirRolagem(primeira);
     // O menu sai do caminho ao descer e volta ao subir
     if (Math.abs(scrollY - antes) < 6) return;
-    topo.classList.toggle('some', scrollY > antes && scrollY > innerHeight * 0.4);
+    // No fim da página o repique da rolagem no iPhone não pode trazê-lo de volta por cima do conteúdo
+    const noFim = scrollY > document.documentElement.scrollHeight - innerHeight - 90;
+    topo.classList.toggle('some', (scrollY > antes || noFim) && scrollY > innerHeight * 0.4);
     topo.classList.toggle('preso', scrollY > innerHeight * 0.4);
     antes = scrollY;
   }, { passive: true, signal });
@@ -451,5 +484,5 @@ document.addEventListener('astro:before-swap', (e) => {
   for (const v of ['--fundo', '--tinta']) novo.style.setProperty(v, document.documentElement.style.getPropertyValue(v));
 });
 document.addEventListener('astro:page-load', () => {
-  document.fonts.load("900 100px Anybody").then(() => montar(), () => montar());
+  document.fonts.load(`800 100px ${FONTE}`).then(() => montar(), () => montar());
 });
