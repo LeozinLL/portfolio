@@ -22,6 +22,8 @@ export interface Cena {
   tinta: string;
   cor1: string;
   cor2: string;
+  /** Cor que a esfera assume atrás de um texto: sempre contrasta com a tinta da cena */
+  apoio: string;
 }
 
 /** Quantas unidades da cena cabem na altura da tela, com a câmera a 10 de distância */
@@ -99,12 +101,12 @@ void main() {
   gl_Position = projectionMatrix * vista;
   float raio = mix(rA, rB, t) * (1. + forca * .5 + voo * .15);
   gl_PointSize = max(raio * projectionMatrix[1][1] * altura / -vista.z, raio > 0. ? 1.2 : 0.);
-  // Onde há texto para ler, a esfera se desfaz na cor da página
+  // Atrás de um texto cada esfera troca de cor no seu próprio momento: sem borda, sem faixa
   vCalma = 0.;
   vec2 ponto = gl_Position.xy / gl_Position.w;
   for (int i = 0; i < ZONAS; i++) {
     vec2 fora = max(abs(ponto - zonas[i].xy) - zonas[i].zw, 0.) * aspecto;
-    vCalma = max(vCalma, forcas[i] * (1. - smoothstep(0., .09, length(fora))));
+    vCalma = max(vCalma, forcas[i] * (1. - smoothstep(0., .1, length(fora) - .16 * sorte.x)));
   }
   vTom = mix(tomA, tomB, t);
   vLonge = smoothstep(8., 17., -vista.z);
@@ -113,7 +115,7 @@ void main() {
 const FRAGMENTO = /* glsl */ `#version 300 es
 precision highp float;
 in float vTom; in float vLonge; in float vCalma;
-uniform vec3 cor1a, cor2a, cor1b, cor2b, fundo; uniform float mistura;
+uniform vec3 cor1a, cor2a, cor1b, cor2b, apoioa, apoiob, fundo; uniform float mistura;
 out vec4 saida;
 void main() {
   vec2 c = gl_PointCoord * 2. - 1.;
@@ -122,13 +124,17 @@ void main() {
   // Cada ponto é pintado como uma esfera iluminada: 10 mil bolas pelo preço de 10 mil quadrados
   vec3 n = vec3(c.x, -c.y, sqrt(1. - r2));
   vec3 cor = mix(mix(cor1a, cor2a, vTom), mix(cor1b, cor2b, vTom), mistura);
+  vec3 apoio = mix(apoioa, apoiob, mistura);
+  cor = mix(cor, apoio, vCalma);
   float luz = dot(n, normalize(vec3(-.5, .8, .65)));
   float difusa = smoothstep(-.7, 1., luz);
   vec3 meio = normalize(normalize(vec3(-.5, .8, .65)) + vec3(0., 0., 1.));
   float brilho = pow(max(dot(n, meio), 0.), 38.);
   float borda = pow(1. - n.z, 3.);
   vec3 final = cor * (.42 + .72 * difusa) + brilho * .55 + mix(cor, vec3(1.), .5) * borda * .14;
-  final = mix(final, fundo, max(vLonge * .75, vCalma));
+  // Sombra e brilho mais suaves ali, para o relevo não disputar com as letras
+  final = mix(final, apoio, vCalma * .8);
+  final = mix(final, fundo, vLonge * .75);
   float a = smoothstep(1., .82, r2);
   saida = vec4(final, a);
 }`;
@@ -213,7 +219,7 @@ export class Enxame {
       fragment: FRAGMENTO,
       uniforms: {
         m0: u(new Mat4()), m1: u(new Mat4()), progresso: u(0), tempo: u(0), altura: u(1), gesto0: u(0), gesto1: u(0), escala0: u(1), escala1: u(1),
-        mouse: u([0, 0, 0]), aspecto: u([1, 1]), cor1a: u([0, 0, 0]), cor2a: u([0, 0, 0]), cor1b: u([0, 0, 0]), cor2b: u([0, 0, 0]),
+        mouse: u([0, 0, 0]), aspecto: u([1, 1]), cor1a: u([0, 0, 0]), cor2a: u([0, 0, 0]), cor1b: u([0, 0, 0]), cor2b: u([0, 0, 0]), apoioa: u([0, 0, 0]), apoiob: u([0, 0, 0]),
         fundo: u([1, 1, 1]), mistura: u(0),
         zonas: u(new Array(ZONAS * 4).fill(9)), forcas: u(new Array(ZONAS).fill(0)),
       },
@@ -283,6 +289,7 @@ export class Enxame {
       u[`gesto${k}`].value = cena.forma.gesto;
       u[k ? 'cor1b' : 'cor1a'].value = rgb(cena.cor1);
       u[k ? 'cor2b' : 'cor2a'].value = rgb(cena.cor2);
+      u[k ? 'apoiob' : 'apoioa'].value = rgb(cena.apoio);
     });
     this.par = i;
   }

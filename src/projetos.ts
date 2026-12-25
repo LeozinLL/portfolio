@@ -30,8 +30,8 @@ export const projetos = [
     capa: 'Ilustração de um formulário de criação de evento ao lado do checkout que ele gera',
     quando: '2026',
     papel: 'Front‑end, em equipe',
-    fundo: '#FFD21F',
-    tinta: '#17120A',
+    fundo: '#5C0F30',
+    tinta: '#FFE6EE',
   },
   {
     slug: 'drop',

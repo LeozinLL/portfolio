@@ -18,7 +18,7 @@ const $$ = <T extends HTMLElement>(s: string, em: ParentNode = document) => [...
 /* ---------- Cenas ---------- */
 
 const FONTE = '"LL Grotesca"';
-const CLARO = { fundo: '#EDEDEF', tinta: '#0B0B0F' };
+const CLARO = { fundo: '#EDEDEF', tinta: '#0B0B0F', apoio: '#FFA681' };
 const guardadas = new Map<string, formas.Forma>();
 const forma = (nome: string, criar: () => formas.Forma) => guardadas.get(nome) ?? guardadas.set(nome, criar()).get(nome)!;
 let matriz = '';
@@ -33,7 +33,7 @@ function encaixar(cena: Cena, vaga: HTMLElement | null, larg: number, alt: numbe
   if (!vaga) return;
   const v = vaga.getBoundingClientRect();
   // Dentro de um palco preso a vaga é medida a partir dele; no fim da página, a partir da última tela
-  const palco = vaga.closest('.palco');
+  const palco = vaga.closest<HTMLElement>('.palco');
   const bloco = vaga.closest('section, .proximo')!;
   const zero = palco ? palco.getBoundingClientRect().top : bloco.getBoundingClientRect().bottom - innerHeight;
   const h = enxame?.altura ?? innerHeight;
@@ -43,21 +43,22 @@ function encaixar(cena: Cena, vaga: HTMLElement | null, larg: number, alt: numbe
   const x = innerWidth > 800 && palco ? v.left + (larg * escala * unidade) / 2 : v.left + v.width / 2;
   Object.assign(cena.lugar, { x: (x - innerWidth / 2) / unidade, y: (h / 2 - (v.top - zero + v.height / 2)) / unidade, escala });
   cena.celular = cena.lugar;
-  cena.desvio = () => (palco ? palco.getBoundingClientRect().top : bloco.getBoundingClientRect().bottom - innerHeight);
+  const ancora = palco ? ancorar(palco) : { topo: zero + scrollY, preso: 0 };
+  cena.desvio = () => distancia(ancora);
 }
 
 const CENAS: Record<string, () => Cena> = {
   chuva: () => ({ forma: forma('chuva', formas.chuva), lugar: {}, ...CLARO, cor1: '#FF5A1F', cor2: '#C4C4CE' }),
   saturno: () => ({ forma: forma('saturno', formas.saturno), ...lado({ x: 2.05, y: -0.5, rx: 0.42, rz: -0.38, escala: 0.98 }, { x: 0.1, y: 0.35, rx: 0.5, rz: -0.5, escala: 0.6 }), ...CLARO, cor1: '#FF5A1F', cor2: '#C4C4CE' }),
   rio: () => ({ forma: forma('rio', formas.rio), ...lado({ y: 1.55, rz: -0.1 }, { y: 1.5, rz: -0.25, escala: 0.75 }), ...CLARO, cor1: '#FF5A1F', cor2: '#C4C4CE' }),
-  'ei-check-in': () => ({ forma: forma('qr', () => formas.qr(matriz)), ...lado({ x: -2.95, y: -0.42, escala: 0.8 }, { x: 0, y: 0.98, escala: 0.44 }), fundo: '#DCCBFF', tinta: '#1A0B3B', cor1: '#35108F', cor2: '#5A21D0' }),
-  'evento-e-checkout': () => ({ forma: forma('ingresso', formas.ingresso), ...lado({ rz: 0.09, ry: 0.22 }, {}), fundo: '#FFD21F', tinta: '#17120A', cor1: '#17120A', cor2: '#FFF6D0' }),
-  drop: () => ({ forma: forma('pista', formas.pista), ...lado({ y: -2.05, z: -0.6, rx: 0.34, escala: 1.12 }, { y: 0.55, z: -2.5, rx: 0.5, escala: 0.8 }), fundo: '#0A0A0D', tinta: '#F5F5F7', cor1: '#7A1FFF', cor2: '#FF7A2F' }),
-  'sites-profissionais': () => ({ forma: forma('quebrada', () => formas.pagina(true)), ...lado({ x: -2.6, y: -0.5, ry: 0.35, rx: -0.12, escala: 0.74 }, { x: 0, y: 1, ry: 0.3, escala: 0.42 }), fundo: '#1747FF', tinta: '#FFFFFF', cor1: '#FFFFFF', cor2: '#FFD21F' }),
-  certa: () => ({ forma: forma('certa', () => formas.pagina(false)), ...lado({ x: -2.75, y: -0.5, ry: 0.16, rx: -0.05, escala: 0.74 }, { x: 0, y: 1, ry: 0.12, escala: 0.42 }), fundo: '#1747FF', tinta: '#FFFFFF', cor1: '#FFFFFF', cor2: '#FFD21F' }),
-  ia: () => ({ forma: forma('laco', formas.laco), ...lado({ rx: -0.1 }, {}), fundo: '#FFD6C2', tinta: '#1C0B05', cor1: '#1C0B05', cor2: '#FF5A1F' }),
+  'ei-check-in': () => ({ forma: forma('qr', () => formas.qr(matriz)), ...lado({ x: -2.95, y: -0.42, escala: 0.8 }, { x: 0, y: 0.98, escala: 0.44 }), fundo: '#DCCBFF', tinta: '#1A0B3B', cor1: '#35108F', apoio: '#B092FF', cor2: '#5A21D0' }),
+  'evento-e-checkout': () => ({ forma: forma('ingresso', formas.ingresso), ...lado({ rz: 0.09, ry: 0.22 }, {}), fundo: '#5C0F30', tinta: '#FFE6EE', cor1: '#FF8FB4', apoio: '#8E2650', cor2: '#5C0F30' }),
+  drop: () => ({ forma: forma('pista', formas.pista), ...lado({ y: -2.05, z: -0.6, rx: 0.34, escala: 1.12 }, { y: 0.55, z: -2.5, rx: 0.5, escala: 0.8 }), fundo: '#0A0A0D', tinta: '#F5F5F7', cor1: '#7A1FFF', apoio: '#43207F', cor2: '#FF7A2F' }),
+  'sites-profissionais': () => ({ forma: forma('quebrada', () => formas.pagina(true)), ...lado({ x: -2.6, y: -0.5, ry: 0.35, rx: -0.12, escala: 0.74 }, { x: 0, y: 1, ry: 0.3, escala: 0.42 }), fundo: '#1747FF', tinta: '#FFFFFF', cor1: '#FFFFFF', apoio: '#0A2DC4', cor2: '#FFD21F' }),
+  certa: () => ({ forma: forma('certa', () => formas.pagina(false)), ...lado({ x: -2.75, y: -0.5, ry: 0.16, rx: -0.05, escala: 0.74 }, { x: 0, y: 1, ry: 0.12, escala: 0.42 }), fundo: '#1747FF', tinta: '#FFFFFF', cor1: '#FFFFFF', apoio: '#0A2DC4', cor2: '#FFD21F' }),
+  ia: () => ({ forma: forma('laco', formas.laco), ...lado({ rx: -0.1 }, {}), fundo: '#FFD6C2', tinta: '#1C0B05', cor1: '#1C0B05', apoio: '#FFAE8A', cor2: '#FF5A1F' }),
   mola: () => ({ forma: forma('mola', formas.mola), ...lado({ x: 3.4, rz: -0.18, escala: 1.05 }, { x: 1.5, z: -5, rz: -0.15 }), ...CLARO, cor1: '#FF5A1F', cor2: '#C4C4CE' }),
-  oi: () => ({ forma: forma('oi', () => formas.palavra('oi', FONTE, { peso: 800, pingo: true })), ...lado({ x: 2.3, y: 1.15, rx: -0.08, ry: -0.24, escala: 1.12 }, { y: 1.05, ry: -0.15, escala: 0.58 }), fundo: '#FF5A1F', tinta: '#0B0B0F', cor1: '#15151C', cor2: '#FFFFFF' }),
+  oi: () => ({ forma: forma('oi', () => formas.palavra('oi', FONTE, { peso: 800, pingo: true })), ...lado({ x: 2.3, y: 1.15, rx: -0.08, ry: -0.24, escala: 1.12 }, { y: 1.05, ry: -0.15, escala: 0.58 }), fundo: '#FF5A1F', tinta: '#0B0B0F', cor1: '#15151C', apoio: '#FF9A6E', cor2: '#FFFFFF' }),
   erro: () => ({ forma: forma('404', () => formas.palavra('404', FONTE, { semente: 13 })), ...lado({ y: 0.7, ry: -0.2 }, { y: 0.9, escala: 0.44 }), ...CLARO, cor1: '#FF5A1F', cor2: '#C4C4CE' }),
   /** Moldura em volta da tela, para o texto do estudo de caso respirar no meio */
   fora: () => ({ forma: forma('moldura', formas.moldura), ...lado({ z: -1 }, { z: -4 }), ...CLARO, cor1: '#FF5A1F', cor2: '#15151C' }),
@@ -86,9 +87,69 @@ let lenis: Lenis | undefined;
 let alvo = 0;
 let seguindo = 0;
 
+/* ---------- Rolagem: um número só por quadro para textos, cartões e esferas ---------- */
+
+/** Onde um bloco começa na página e por quanto ele fica preso no alto da tela */
+interface Ancora { topo: number; preso: number }
+/** No toque o navegador rola por conta própria e entrega a posição aos trancos; aqui ela sai alisada */
+let rolagem = 0;
+let presos: { el: HTMLElement; secao: HTMLElement; ancora: Ancora }[] = [];
+
+const distancia = ({ topo, preso }: Ancora) => {
+  const y = rolagem - topo;
+  return y < 0 ? -y : y > preso ? preso - y : 0;
+};
+
+/**
+ * No iPhone, `position: sticky` é reposicionado com um quadro de atraso e treme.
+ * No toque, o bloco fica fixo na tela e entra e sai por transformação, no mesmo quadro que as esferas.
+ */
+function prender(sinal: AbortSignal) {
+  presos = [];
+  if (temMouse || calmo) return;
+  presos = $$('.palco, .frase > div').filter((el) => getComputedStyle(el).position === 'sticky').map((el) => {
+    const secao = el.closest('section')!;
+    const { left, width } = el.getBoundingClientRect();
+    Object.assign(el.style, { position: 'fixed', top: '0', left: `${left}px`, width: `${width}px` });
+    // Quem navega por foco (leitor de tela, teclado externo) chega ao bloco mesmo fora da tela
+    el.addEventListener('focusin', () => {
+      const { ancora } = presos.find((p) => p.el === el)!;
+      if (distancia(ancora)) scrollTo(0, ancora.topo + ancora.preso * 0.45);
+    }, { signal: sinal });
+    return { el, secao, ancora: { topo: 0, preso: 0 } };
+  });
+}
+function medirPresos() {
+  for (const p of presos) {
+    if (innerWidth < 800) Object.assign(p.el.style, { left: '0px', width: '100%' });
+    Object.assign(p.ancora, { topo: p.secao.getBoundingClientRect().top + scrollY, preso: p.secao.offsetHeight - p.el.offsetHeight });
+  }
+}
+function rolar(delta: number) {
+  const falta = scrollY - rolagem;
+  rolagem = temMouse || calmo || Math.abs(falta) < 0.3 || Math.abs(falta) > innerHeight * 1.5 ? scrollY : rolagem + falta * (1 - 0.6 ** (delta / 16.7));
+  for (const { el, ancora } of presos) {
+    const d = Math.max(-1.3 * innerHeight, Math.min(1.3 * innerHeight, distancia(ancora)));
+    el.style.transform = `translate3d(0, ${d.toFixed(2)}px, 0)`;
+  }
+}
+/** Âncora de um bloco qualquer: preso (sticky ou fixo) ou solto na página */
+function ancorar(el: HTMLElement): Ancora {
+  const fixo = presos.find((p) => p.el === el);
+  if (fixo) return fixo.ancora;
+  const topoDe = (e: HTMLElement) => e.getBoundingClientRect().top + scrollY;
+  if (getComputedStyle(el).position !== 'sticky') return { topo: topoDe(el), preso: 0 };
+  const secao = el.closest('section')!;
+  const estilo = getComputedStyle(secao);
+  const [cima, baixo] = [parseFloat(estilo.paddingTop), parseFloat(estilo.paddingBottom)];
+  return { topo: topoDe(secao) + cima, preso: secao.offsetHeight - cima - baixo - el.offsetHeight };
+}
+
 gsap.ticker.lagSmoothing(0);
 gsap.ticker.add((tempo, delta) => {
   lenis?.raf(tempo * 1000);
+  rolar(delta);
+  seguirRolagem();
   if (solto) seguindo = alvo;
   if (enxame) {
     enxame.alvo = seguindo;
@@ -99,7 +160,7 @@ gsap.ticker.add((tempo, delta) => {
   for (const f of passo) f(tempo);
 });
 
-/* ---------- Leitura: as esferas somem atrás de texto ---------- */
+/* ---------- Leitura: as esferas mudam de cor atrás de texto ---------- */
 
 const TEXTOS = '.capa-pe, #frase, .passa span, .projeto-texto, .legenda, .ia-topo, .ia li, .trajetoria .titulo, .trajetoria ol, .faixa, .contato .titulo, .contato-corpo, .rodape, .caso .titulo, .abertura, .caso dl, .prosa, .bloco h2, .numero, .temas, .nota, .laudo, .proximo-rotulo, .erro > div';
 const aVista = new Set<HTMLElement>();
@@ -112,9 +173,16 @@ function observarTextos() {
   $$(TEXTOS).forEach((el) => vigiaTextos!.observe(el));
 }
 
-/** Nome e legenda ficam colados na forma do projeto: a área deles é mais justa, para não comer a borda dela */
-const justa = (c: DOMRect) => new DOMRect(c.x, c.y + 14, c.width, Math.max(0, c.height - 28));
-const lendo = () => [...aVista].map((el) => ({ caixa: el.matches('.passa span, .legenda') ? justa(el.getBoundingClientRect()) : el.getBoundingClientRect(), forca: 0.93 * Number(el.style.opacity || 1) })).filter((t) => t.forca > 0.02);
+/**
+ * Nome e legenda ficam colados na forma do projeto. Com ela pronta não há nada atrás deles,
+ * então só pintam enquanto as esferas voam. A pista do Drop é a exceção: passa por trás de tudo.
+ */
+function lendo() {
+  const voo = Math.min(1, Math.abs(enxame!.atual - Math.round(enxame!.atual)) * 8);
+  return [...aVista]
+    .map((el) => ({ caixa: el.getBoundingClientRect(), forca: Number(el.style.opacity || 1) * (el.matches('.projeto:not([data-cena="drop"]) :is(.passa span, .legenda)') ? voo : 1) }))
+    .filter((t) => t.forca > 0.02);
+}
 
 /** Leva o enxame de uma cena a outra sem depender da rolagem */
 function conduzir(de: number, ate: number, duration: number, ease = 'power2.inOut') {
@@ -213,7 +281,7 @@ function projetosDoInicio(sinal: AbortSignal) {
     // O cartão entra voando de um lado, pousa e sai pelo outro
     gsap.timeline({ scrollTrigger: { trigger: secao, start: 'top 45%', end: 'bottom 35%', scrub: 0.8 } })
       .fromTo(cartao, { xPercent: 125 * vira, yPercent: 60, rotateY: -65 * vira, rotateX: 25, rotate: 14 * vira, scale: 0.7, transformPerspective: 1400 }, { xPercent: 0, yPercent: 0, rotateY: 0, rotateX: 0, rotate: 0, scale: 1, duration: 3, ease: 'power3.out' })
-      .from(texto, { yPercent: 60, autoAlpha: 0, duration: 1, stagger: 0.18, ease: 'power2.out' }, 2.6)
+      .from(texto, { y: 26, autoAlpha: 0, duration: 1, stagger: 0.18, ease: 'power2.out' }, 2.6)
       .to({}, { duration: 2.6 })
       .to(texto, { autoAlpha: 0, duration: 0.7, ease: 'power1.in' })
       .to(cartao, { xPercent: -150 * vira, yPercent: -35, rotateY: 55 * vira, rotate: -12 * vira, scale: 0.8, duration: 2, ease: 'power2.in' }, '<');
@@ -328,11 +396,12 @@ function medirTrechos(marcas: { el: HTMLElement; cena: number }[]) {
   if (ultimo && ultimo.ate > fim) Object.assign(ultimo, { ate: fim, de: Math.min(ultimo.de, fim - h * 0.6) });
 }
 
-function seguirRolagem(primeira: number) {
+let primeira = 1;
+function seguirRolagem() {
   let a = primeira;
   for (const t of trechos) {
-    if (scrollY <= t.de) break;
-    a = t.cena - 1 + Math.min(1, (scrollY - t.de) / (t.ate - t.de));
+    if (rolagem <= t.de) break;
+    a = t.cena - 1 + Math.min(1, (rolagem - t.de) / (t.ate - t.de));
   }
   alvo = a;
 }
@@ -355,7 +424,6 @@ function montar() {
   const caso = $('.caso')?.dataset;
   const marcas: { el: HTMLElement; cena: number }[] = [];
   let lista: string[];
-  let primeira = 1;
 
   if (pagina === 'inicio') {
     lista = ['chuva', 'saturno', 'rio', 'ei-check-in', 'evento-e-checkout', 'drop', 'sites-profissionais', 'certa', 'ia', 'mola', 'oi'];
@@ -370,9 +438,10 @@ function montar() {
   if (caso) {
     // No estudo de caso o fundo e as cores continuam as do projeto
     const base = CENAS[caso.projeto!]!();
-    cenas[1] = { ...cenas[1]!, fundo: base.fundo, tinta: base.tinta, cor1: base.cor1, cor2: base.cor2 };
+    cenas[1] = { ...cenas[1]!, fundo: base.fundo, tinta: base.tinta, cor1: base.cor1, cor2: base.cor2, apoio: base.apoio };
   }
   enxame?.usar(cenas);
+  prender(signal);
 
   if (!calmo) {
     lenis = new Lenis({ lerp: 0.105, wheelMultiplier: 1, anchors: { offset: 0 } });
@@ -406,12 +475,16 @@ function montar() {
   }, { signal });
 
   const remedir = () => {
+    medirPresos();
+    rolagem = scrollY;
+    rolar(16);
     if (pagina === 'inicio') {
       // Em tela em pé, Saturno fica logo abaixo do nome, qualquer que seja a altura do aparelho
       const [nome, pe] = [$('.nome-lima')!, $('.capa-pe')!];
       const h = $('.capa')!.offsetHeight;
-      cenas[1]!.desvio = () => $('.capa')!.getBoundingClientRect().top;
-      cenas[2]!.desvio = () => $('.frase > div')!.getBoundingClientRect().top;
+      const [aCapa, aFrase] = [ancorar($('.capa')!), ancorar($('.frase > div')!)];
+      cenas[1]!.desvio = () => distancia(aCapa);
+      cenas[2]!.desvio = () => distancia(aFrase);
       const base = $('.nome')!.offsetTop + nome.offsetTop + nome.offsetHeight;
       const meio = base + (pe.offsetTop - base) * 0.42;
       cenas[1]!.celular = { x: 0.1, y: ((h / 2 - meio) / h) * ALTURA_VISTA, rx: 0.5, rz: -0.5, escala: 0.56 };
@@ -427,13 +500,14 @@ function montar() {
       encaixar(cenas[2]!, $('.proximo .vaga'), ...TAMANHO[caso.proximo!]!);
       enxame?.usar(cenas);
     }
-    medirTrechos(marcas); seguirRolagem(primeira); };
+    medirTrechos(marcas);
+    seguirRolagem();
+  };
   ScrollTrigger.addEventListener('refresh', remedir);
   signal.addEventListener('abort', () => ScrollTrigger.removeEventListener('refresh', remedir));
   const topo = $('.topo')!;
   let antes = scrollY;
   addEventListener('scroll', () => {
-    seguirRolagem(primeira);
     // O menu sai do caminho ao descer e volta ao subir
     if (Math.abs(scrollY - antes) < 6) return;
     // No fim da página o repique da rolagem no iPhone não pode trazê-lo de volta por cima do conteúdo
@@ -474,6 +548,7 @@ function desmontar() {
   lenis?.destroy();
   lenis = undefined;
   passo = [];
+  presos = [];
 }
 
 document.addEventListener('astro:before-swap', desmontar);
