@@ -407,6 +407,62 @@ function seguirRolagem() {
   alvo = a;
 }
 
+/* ---------- Atalhos: um dono só para todo link que leva a um ponto da mesma página ---------- */
+
+/** Onde parar para chegar com a seção já montada: nos projetos, depois da entrada do cartão; nas outras, com o título logo abaixo do menu */
+function chegada(el: HTMLElement) {
+  const topo = el.getBoundingClientRect().top + scrollY;
+  if (el.id === 'projetos') return topo + (calmo ? 0 : 0.6 * innerHeight);
+  if (el.id === 'contato') return topo;
+  const respiro = (e: HTMLElement | null) => (e ? parseFloat(getComputedStyle(e).paddingTop) : 0);
+  return topo + Math.max(0, respiro(el) + respiro($('.palco', el)) - 80);
+}
+let viajando = false;
+/** Última altura vista pelo menu, que some ao descer e volta ao subir */
+let antes = 0;
+
+function irPara(id: string, jaChega = false) {
+  const el = id && id !== 'conteudo' ? document.getElementById(id) : null;
+  const fimDaPagina = document.documentElement.scrollHeight - innerHeight;
+  const y = el ? Math.min(fimDaPagina, chegada(el)) : 0;
+  const chegou = () => {
+    viajando = false;
+    $('.topo')?.classList.remove('some');
+  };
+  if (!lenis || jaChega) {
+    if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+    else scrollTo(0, y);
+    antes = scrollY;
+    return chegou();
+  }
+  viajando = true;
+  lenis.scrollTo(y, { duration: Math.min(2.2, 0.9 + Math.abs(y - scrollY) / 7000), easing: (t) => 1 - (1 - t) ** 4, force: true, onComplete: chegou });
+}
+
+// Na captura, antes do roteador do Astro: os dois respondendo ao mesmo clique deixavam a página parada
+document.addEventListener('click', (e) => {
+  if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const link = (e.target as Element).closest?.<HTMLAnchorElement>('a[href]');
+  if (!link || link.target || link.origin !== location.origin || link.pathname !== location.pathname) return;
+  const id = decodeURIComponent(link.hash.slice(1));
+  if (id && !document.getElementById(id)) return;
+  e.preventDefault();
+  // Guarda o estado do roteador, para o botão de voltar continuar certo
+  history.replaceState(history.state, '', id && id !== 'conteudo' ? `#${id}` : location.pathname);
+  irPara(id);
+  if (link.matches('.pular')) {
+    const conteudo = $('#conteudo')!;
+    conteudo.tabIndex = -1;
+    conteudo.focus({ preventScroll: true });
+  }
+}, { capture: true });
+addEventListener('wheel', () => (viajando = false), { passive: true });
+addEventListener('touchstart', () => (viajando = false), { passive: true });
+
+/** Voltar e recarregar devolvem a posição em que a pessoa estava; só uma visita nova vai para a seção do endereço */
+let visitaNova = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'navigate';
+document.addEventListener('astro:before-preparation', (e) => (visitaNova = (e as unknown as { navigationType: string }).navigationType !== 'traverse'));
+
 /* ---------- Montagem ---------- */
 
 let fim: AbortController | undefined;
@@ -444,8 +500,12 @@ function montar() {
   enxame?.usar(cenas);
   prender(signal);
 
+  // As animações são criadas com a página no topo: criadas já no fim dela, o ScrollTrigger quebrava e a página abria sem cena
+  const ondeEstava = scrollY;
+  if (ondeEstava) scrollTo(0, 0);
+
   if (!calmo) {
-    lenis = new Lenis({ lerp: 0.105, wheelMultiplier: 1, anchors: { offset: 0 } });
+    lenis = new Lenis({ lerp: 0.105, wheelMultiplier: 1 });
     lenis.on('scroll', ScrollTrigger.update);
   }
 
@@ -469,11 +529,6 @@ function montar() {
   copiar(signal);
   vigiar();
   observarTextos();
-  $('#subir')?.addEventListener('click', (e) => {
-    e.preventDefault();
-    if (lenis) lenis.scrollTo(0, { duration: 2.4 });
-    else scrollTo(0, 0);
-  }, { signal });
 
   const remedir = () => {
     medirPresos();
@@ -507,18 +562,31 @@ function montar() {
   ScrollTrigger.addEventListener('refresh', remedir);
   signal.addEventListener('abort', () => ScrollTrigger.removeEventListener('refresh', remedir));
   const topo = $('.topo')!;
-  let antes = scrollY;
   addEventListener('scroll', () => {
     // O menu sai do caminho ao descer e volta ao subir
     if (Math.abs(scrollY - antes) < 6) return;
     // No fim da página o repique da rolagem no iPhone não pode trazê-lo de volta por cima do conteúdo
     const noFim = scrollY > document.documentElement.scrollHeight - innerHeight - 90;
-    topo.classList.toggle('some', (scrollY > antes || noFim) && scrollY > innerHeight * 0.4);
+    topo.classList.toggle('some', !viajando && (scrollY > antes || noFim) && scrollY > innerHeight * 0.4);
     topo.classList.toggle('preso', scrollY > innerHeight * 0.4);
     antes = scrollY;
   }, { passive: true, signal });
   ScrollTrigger.refresh();
+  if (ondeEstava) {
+    if (lenis) lenis.scrollTo(ondeEstava, { immediate: true, force: true });
+    else scrollTo(0, ondeEstava);
+  }
+  antes = scrollY;
+  topo.classList.remove('some');
+  topo.classList.toggle('preso', scrollY > innerHeight * 0.4);
   remedir();
+
+  const destino = decodeURIComponent(location.hash.slice(1));
+  if (visitaNova && destino && document.getElementById(destino)) {
+    irPara(destino, true);
+    rolar(16);
+    seguirRolagem();
+  }
 
   // Entrada: as esferas chovem e viram Saturno; vindo de outra página, partem da forma em que já estavam
   const noTopo = scrollY < innerHeight * 0.3;

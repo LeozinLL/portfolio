@@ -70,13 +70,15 @@ export function nomeElastico(linhas: HTMLElement[], sinal: AbortSignal, calmo: b
     if (pronto && (calmo || !mouse.dentro || scrollY > innerHeight)) return;
     for (const p of palavras) {
       const caixa = p.linha.getBoundingClientRect();
-      const perto = !calmo && mouse.dentro && mouse.y > caixa.top - 60 && mouse.y < caixa.bottom + 60;
+      const perto = !calmo && mouse.dentro && mouse.y > caixa.top && mouse.y < caixa.bottom;
+      // Mexe com a letra sob o mouse e pouco mais que a metade das vizinhas
+      const alcance = p.largura / p.letras.length * 0.55;
       let x = caixa.left;
       const desejo = p.letras.map((l) => {
         const w = l.a + l.b * l.atual;
         l.centro = x + w / 2;
         x += w;
-        return perto ? ONDA * Math.exp(-(((mouse.x - l.centro) / (p.largura * 0.2)) ** 2)) : 0;
+        return perto ? ONDA * Math.exp(-(((mouse.x - l.centro) / alcance) ** 2)) : 0;
       });
       // Procura a largura de base que faz a soma bater com a caixa
       const alvo = Math.min(p.largura, p.letras.reduce((s, l) => s + l.a + l.b * MAX, 0));

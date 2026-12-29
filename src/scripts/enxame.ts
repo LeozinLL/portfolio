@@ -38,7 +38,7 @@ precision highp float;
 in vec4 a0; in vec4 a1; in float t0; in float t1; in vec4 sorte;
 uniform mat4 m0; uniform mat4 m1; uniform mat4 viewMatrix; uniform mat4 projectionMatrix;
 uniform float progresso, tempo, altura, gesto0, gesto1, escala0, escala1;
-uniform vec3 mouse; uniform vec2 aspecto; uniform vec4 zonas[ZONAS]; uniform float forcas[ZONAS];
+uniform vec3 mouse; uniform float alcance; uniform vec2 aspecto; uniform vec4 zonas[ZONAS]; uniform float forcas[ZONAS];
 out float vTom; out float vLonge; out float vCalma;
 
 vec3 mover(vec4 a, float gesto, inout float tom, inout float raio) {
@@ -94,12 +94,12 @@ void main() {
   // O mouse abre caminho entre as esferas
   vec2 longe = (tela.xy / tela.w - mouse.xy) * aspecto;
   float d = length(longe);
-  float forca = mouse.z * exp(-d * d * 14.);
-  vista.xy += normalize(longe + 1e-4) * forca * .75;
-  vista.z += forca * (sorte.w * 1.4);
+  float forca = mouse.z * exp(-d * d * alcance);
+  vista.xy += normalize(longe + 1e-4) * forca * .24;
+  vista.z += forca * (sorte.w * .5);
 
   gl_Position = projectionMatrix * vista;
-  float raio = mix(rA, rB, t) * (1. + forca * .5 + voo * .15);
+  float raio = mix(rA, rB, t) * (1. + forca * .3 + voo * .15);
   gl_PointSize = max(raio * projectionMatrix[1][1] * altura / -vista.z, raio > 0. ? 1.2 : 0.);
   // Atrás de um texto cada esfera troca de cor no seu próprio momento: sem borda, sem faixa
   vCalma = 0.;
@@ -219,7 +219,7 @@ export class Enxame {
       fragment: FRAGMENTO,
       uniforms: {
         m0: u(new Mat4()), m1: u(new Mat4()), progresso: u(0), tempo: u(0), altura: u(1), gesto0: u(0), gesto1: u(0), escala0: u(1), escala1: u(1),
-        mouse: u([0, 0, 0]), aspecto: u([1, 1]), cor1a: u([0, 0, 0]), cor2a: u([0, 0, 0]), cor1b: u([0, 0, 0]), cor2b: u([0, 0, 0]), apoioa: u([0, 0, 0]), apoiob: u([0, 0, 0]),
+        mouse: u([0, 0, 0]), alcance: u(80), aspecto: u([1, 1]), cor1a: u([0, 0, 0]), cor2a: u([0, 0, 0]), cor1b: u([0, 0, 0]), cor2b: u([0, 0, 0]), apoioa: u([0, 0, 0]), apoiob: u([0, 0, 0]),
         fundo: u([1, 1, 1]), mistura: u(0),
         zonas: u(new Array(ZONAS * 4).fill(9)), forcas: u(new Array(ZONAS).fill(0)),
       },
@@ -272,6 +272,8 @@ export class Enxame {
     this.camera.projectionMatrix[9] = a / cheia - 1;
     this.emPe = l / a < 0.85;
     this.programa.uniforms.altura.value = cheia * this.renderer.dpr;
+    // Alcance do mouse em pixels: o mesmo em qualquer tamanho de tela
+    this.programa.uniforms.alcance.value = (a / 2 / 40) ** 2;
     this.programa.uniforms.aspecto.value = [l / a, 1];
     this.par = -1;
   }
